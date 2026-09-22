@@ -47,8 +47,18 @@ export function Hero({ heroImage, heroVideoUrl }: { heroImage: string; heroVideo
     const onLoaded = () => {
       video.playbackRate = VIDEO_PLAYBACK_RATE;
     };
+    // Tells <LoadingScreen> the video is actually ready to play, instead of
+    // the loading screen lifting on a fixed timer regardless — on a cold
+    // cache the video (several MB) can still be buffering well past that
+    // timer, which used to leave the poster image showing underneath.
+    const onReady = () => window.dispatchEvent(new Event("hero-video-ready"));
     video.addEventListener("loadedmetadata", onLoaded);
-    return () => video.removeEventListener("loadedmetadata", onLoaded);
+    video.addEventListener("canplay", onReady);
+    if (video.readyState >= 3) onReady(); // already buffered by the time this attaches
+    return () => {
+      video.removeEventListener("loadedmetadata", onLoaded);
+      video.removeEventListener("canplay", onReady);
+    };
   }, []);
 
   return (

@@ -1,18 +1,62 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { LionMark } from "./LionMark";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const DIAMOND_PERIMETER = 4 * 160; // perimeter of the 160x160 rect path (rotate() doesn't change path length)
 
+const MIN_VISIBLE_MS = 1500;
+// On the home page, the hero background video needs to actually be ready to
+// play before this lifts — otherwise its poster image (an unrelated project
+// photo) is left showing underneath for however long the video takes to
+// buffer on a cold cache. Capped so a slow/failed video load can't hold the
+// whole site hostage.
+const MAX_WAIT_FOR_VIDEO_MS = 4000;
+
 export function LoadingScreen() {
+  const pathname = usePathname();
+  const initialPathname = useRef(pathname);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const t = setTimeout(() => setVisible(false), 1500);
-    return () => clearTimeout(t);
+    const isHome = initialPathname.current === "/";
+    let minTimeElapsed = false;
+    let videoReady = !isHome;
+    let resolved = false;
+
+    function tryHide() {
+      if (!resolved && minTimeElapsed && videoReady) {
+        resolved = true;
+        setVisible(false);
+      }
+    }
+
+    const minTimer = setTimeout(() => {
+      minTimeElapsed = true;
+      tryHide();
+    }, MIN_VISIBLE_MS);
+
+    const maxTimer = isHome
+      ? setTimeout(() => {
+          videoReady = true;
+          tryHide();
+        }, MAX_WAIT_FOR_VIDEO_MS)
+      : null;
+
+    function onVideoReady() {
+      videoReady = true;
+      tryHide();
+    }
+    if (isHome) window.addEventListener("hero-video-ready", onVideoReady);
+
+    return () => {
+      clearTimeout(minTimer);
+      if (maxTimer) clearTimeout(maxTimer);
+      if (isHome) window.removeEventListener("hero-video-ready", onVideoReady);
+    };
   }, []);
 
   return (

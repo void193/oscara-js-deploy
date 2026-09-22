@@ -1,12 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Produces .next/standalone/server.js — a self-contained Node server this
-  // app can run under a plain host process (e.g. cPanel's Node.js Selector /
-  // Passenger), instead of requiring the `next start` CLI.
-  // Only set for `next build` — Turbopack's dev-mode font loader breaks when
-  // this is on during `next dev` (NODE_ENV is always "development" there,
-  // forced by the Next.js CLI, so this can't accidentally leak into dev).
-  output: process.env.NODE_ENV === "production" ? "standalone" : undefined,
+  // "standalone" output (.next/standalone/server.js) is for hosts that run
+  // that file directly instead of the `next start` CLI (e.g. cPanel's
+  // Node.js Selector / Passenger). package.json's own "start" script runs
+  // `next start` — and Next.js explicitly does not support that combination
+  // (it warns "next start does not work with output: standalone" and can
+  // misbehave at runtime). Since nothing here actually runs the standalone
+  // server, leave this unset and let `next start` serve the regular build.
+  // Only re-enable this if "start" is changed to run
+  // `node .next/standalone/server.js` instead.
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
