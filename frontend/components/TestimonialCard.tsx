@@ -25,7 +25,14 @@ export function TestimonialCard({ t }: { t: TestimonialData }) {
         <DiamondCorner position="top-left" />
         <DiamondCorner position="bottom-right" />
         {playing ? (
-          <video src={t.videoUrl} controls autoPlay className="h-full w-full object-contain" />
+          <video
+            src={t.videoUrl}
+            controls
+            autoPlay
+            playsInline
+            preload="auto"
+            className="h-full w-full object-contain"
+          />
         ) : (
           <button
             onClick={() => setPlaying(true)}

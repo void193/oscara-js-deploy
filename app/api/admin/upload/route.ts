@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { getSessionUser } from "@/lib/auth";
 import { slugify } from "@/lib/slugify";
+import { transcodeVideoForWeb } from "@/lib/transcodeVideo";
 
 const ALLOWED_SECTIONS = [
   "hero",
@@ -66,12 +67,28 @@ export async function POST(request: NextRequest) {
   }
 
   const baseName = slugify(file.name.replace(/\.[^.]+$/, "")) || "file";
-  const filename = `${baseName}-${crypto.randomUUID()}.${ext}`;
+
+  let buffer: Buffer = Buffer.from(await file.arrayBuffer());
+  let outExt = ext;
+
+  if (isVideo) {
+    // Phone-camera footage is routinely 4K/HEVC at 80-100+ Mbps — that's the
+    // difference between a video that starts instantly and one that spins
+    // for a minute on a visitor's connection. Re-encode to a capped,
+    // faststart-flagged MP4; silently keep the original if ffmpeg isn't
+    // available on this server (see transcodeVideoForWeb).
+    const transcoded = await transcodeVideoForWeb(buffer);
+    if (transcoded) {
+      buffer = transcoded;
+      outExt = "mp4";
+    }
+  }
+
+  const filename = `${baseName}-${crypto.randomUUID()}.${outExt}`;
 
   const dir = path.join(process.cwd(), "public", "uploads", section);
   await mkdir(dir, { recursive: true });
 
-  const buffer = Buffer.from(await file.arrayBuffer());
   await writeFile(path.join(dir, filename), buffer);
 
   return NextResponse.json({

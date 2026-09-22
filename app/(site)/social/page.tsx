@@ -48,8 +48,14 @@ export default async function SocialPage() {
           <GoldLabel>Official Social Media & Reels Feed</GoldLabel>
         </Reveal>
         <Reveal delay={0.1}>
-          <h1 className="mt-4 break-words font-display text-4xl font-bold text-gold-3d sm:text-6xl md:text-7xl">
-            Direct from {primaryHandle}
+          <h1 className="mt-4 font-display font-bold text-gold-3d">
+            {/* The handle is one unbroken token of unpredictable length (it's
+                admin-configurable) — giving it its own, deliberately smaller
+                line means it always has room to sit on one line instead of
+                either overflowing or word-breaking mid-token, which read as
+                broken/ugly at the full heading size on narrow phones. */}
+            <span className="block text-4xl sm:text-6xl md:text-7xl">Direct from</span>
+            <span className="mt-1 block break-words text-2xl sm:text-4xl md:text-5xl">{primaryHandle}</span>
           </h1>
         </Reveal>
         <Reveal delay={0.15}>
