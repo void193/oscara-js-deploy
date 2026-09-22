@@ -27,43 +27,47 @@ export default async function ServicesAdminPage() {
       <div className="mt-6 space-y-3">
         {topLevel.map((service, index) => (
           <div key={service.id} className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
-            <div className="flex items-center gap-3">
-              {service.image && service.mediaType === "video" ? (
-                <video src={service.image} className="h-12 w-12 rounded-md object-cover" muted />
-              ) : service.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={service.image} alt="" className="h-12 w-12 rounded-md object-cover" />
-              ) : (
-                <div className="h-12 w-12 rounded-md bg-white/10" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{service.title}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex min-w-[160px] flex-1 items-center gap-3">
+                {service.image && service.mediaType === "video" ? (
+                  <video src={service.image} className="h-12 w-12 shrink-0 rounded-md object-cover" muted />
+                ) : service.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={service.image} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" />
+                ) : (
+                  <div className="h-12 w-12 shrink-0 rounded-md bg-white/10" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{service.title}</p>
+                </div>
               </div>
-              <ReorderButtons
-                canMoveUp={index > 0}
-                canMoveDown={index < topLevel.length - 1}
-                onMoveUp={async () => {
-                  "use server";
-                  await reorderService(service.id, "up");
-                }}
-                onMoveDown={async () => {
-                  "use server";
-                  await reorderService(service.id, "down");
-                }}
-              />
-              <PublishToggle
-                published={service.published}
-                onToggle={async (next) => {
-                  "use server";
-                  await toggleServicePublished(service.id, next);
-                }}
-              />
-              <ConfirmDeleteButton
-                onDelete={async () => {
-                  "use server";
-                  await deleteService(service.id);
-                }}
-              />
+              <div className="flex shrink-0 flex-wrap items-center gap-3">
+                <ReorderButtons
+                  canMoveUp={index > 0}
+                  canMoveDown={index < topLevel.length - 1}
+                  onMoveUp={async () => {
+                    "use server";
+                    await reorderService(service.id, "up");
+                  }}
+                  onMoveDown={async () => {
+                    "use server";
+                    await reorderService(service.id, "down");
+                  }}
+                />
+                <PublishToggle
+                  published={service.published}
+                  onToggle={async (next) => {
+                    "use server";
+                    await toggleServicePublished(service.id, next);
+                  }}
+                />
+                <ConfirmDeleteButton
+                  onDelete={async () => {
+                    "use server";
+                    await deleteService(service.id);
+                  }}
+                />
+              </div>
             </div>
 
             <details className="mt-3">
@@ -77,41 +81,45 @@ export default async function ServicesAdminPage() {
               <div className="ml-6 mt-4 space-y-2 border-l border-white/10 pl-4">
                 {service.children.map((child, childIndex) => (
                   <div key={child.id} className="rounded-md border border-white/10 bg-white/[0.02] p-3">
-                    <div className="flex items-center gap-3">
-                      {child.image && child.mediaType === "video" ? (
-                        <video src={child.image} className="h-9 w-9 rounded-md object-cover" muted />
-                      ) : child.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={child.image} alt="" className="h-9 w-9 rounded-md object-cover" />
-                      ) : (
-                        <div className="h-9 w-9 rounded-md bg-white/10" />
-                      )}
-                      <p className="min-w-0 flex-1 truncate text-sm">{child.title}</p>
-                      <ReorderButtons
-                        canMoveUp={childIndex > 0}
-                        canMoveDown={childIndex < service.children.length - 1}
-                        onMoveUp={async () => {
-                          "use server";
-                          await reorderService(child.id, "up");
-                        }}
-                        onMoveDown={async () => {
-                          "use server";
-                          await reorderService(child.id, "down");
-                        }}
-                      />
-                      <PublishToggle
-                        published={child.published}
-                        onToggle={async (next) => {
-                          "use server";
-                          await toggleServicePublished(child.id, next);
-                        }}
-                      />
-                      <ConfirmDeleteButton
-                        onDelete={async () => {
-                          "use server";
-                          await deleteService(child.id);
-                        }}
-                      />
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex min-w-[120px] flex-1 items-center gap-3">
+                        {child.image && child.mediaType === "video" ? (
+                          <video src={child.image} className="h-9 w-9 shrink-0 rounded-md object-cover" muted />
+                        ) : child.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={child.image} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover" />
+                        ) : (
+                          <div className="h-9 w-9 shrink-0 rounded-md bg-white/10" />
+                        )}
+                        <p className="min-w-0 flex-1 truncate text-sm">{child.title}</p>
+                      </div>
+                      <div className="flex shrink-0 flex-wrap items-center gap-3">
+                        <ReorderButtons
+                          canMoveUp={childIndex > 0}
+                          canMoveDown={childIndex < service.children.length - 1}
+                          onMoveUp={async () => {
+                            "use server";
+                            await reorderService(child.id, "up");
+                          }}
+                          onMoveDown={async () => {
+                            "use server";
+                            await reorderService(child.id, "down");
+                          }}
+                        />
+                        <PublishToggle
+                          published={child.published}
+                          onToggle={async (next) => {
+                            "use server";
+                            await toggleServicePublished(child.id, next);
+                          }}
+                        />
+                        <ConfirmDeleteButton
+                          onDelete={async () => {
+                            "use server";
+                            await deleteService(child.id);
+                          }}
+                        />
+                      </div>
                     </div>
                     <details className="mt-2">
                       <summary className="cursor-pointer text-xs text-bone/50">Edit</summary>

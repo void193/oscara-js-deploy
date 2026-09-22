@@ -31,47 +31,51 @@ export default async function TestimonialsAdminPage() {
       <div className="mt-6 space-y-3">
         {testimonials.map((t, index) => (
           <div key={t.id} className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
-            <div className="flex items-center gap-3">
-              {t.thumbnail ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={t.thumbnail} alt="" className="h-12 w-12 rounded-full object-cover" />
-              ) : (
-                <div className="h-12 w-12 rounded-full bg-white/10" />
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <p className="truncate text-sm font-medium">{t.customerName}</p>
-                  <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-bone/50">
-                    {t.kind === "video" ? "Video" : t.kind === "photo" ? "Photo" : "Review"}
-                  </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex min-w-[160px] flex-1 items-center gap-3">
+                {t.thumbnail ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={t.thumbnail} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+                ) : (
+                  <div className="h-12 w-12 shrink-0 rounded-full bg-white/10" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="truncate text-sm font-medium">{t.customerName}</p>
+                    <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-bone/50">
+                      {t.kind === "video" ? "Video" : t.kind === "photo" ? "Photo" : "Review"}
+                    </span>
+                  </div>
+                  <p className="truncate text-xs text-bone/50">{t.reviewText || "No review text"}</p>
                 </div>
-                <p className="truncate text-xs text-bone/50">{t.reviewText || "No review text"}</p>
               </div>
-              <ReorderButtons
-                canMoveUp={index > 0}
-                canMoveDown={index < testimonials.length - 1}
-                onMoveUp={async () => {
-                  "use server";
-                  await reorderTestimonial(t.id, "up");
-                }}
-                onMoveDown={async () => {
-                  "use server";
-                  await reorderTestimonial(t.id, "down");
-                }}
-              />
-              <PublishToggle
-                published={t.published}
-                onToggle={async (next) => {
-                  "use server";
-                  await toggleTestimonialPublished(t.id, next);
-                }}
-              />
-              <ConfirmDeleteButton
-                onDelete={async () => {
-                  "use server";
-                  await deleteTestimonial(t.id);
-                }}
-              />
+              <div className="flex shrink-0 flex-wrap items-center gap-3">
+                <ReorderButtons
+                  canMoveUp={index > 0}
+                  canMoveDown={index < testimonials.length - 1}
+                  onMoveUp={async () => {
+                    "use server";
+                    await reorderTestimonial(t.id, "up");
+                  }}
+                  onMoveDown={async () => {
+                    "use server";
+                    await reorderTestimonial(t.id, "down");
+                  }}
+                />
+                <PublishToggle
+                  published={t.published}
+                  onToggle={async (next) => {
+                    "use server";
+                    await toggleTestimonialPublished(t.id, next);
+                  }}
+                />
+                <ConfirmDeleteButton
+                  onDelete={async () => {
+                    "use server";
+                    await deleteTestimonial(t.id);
+                  }}
+                />
+              </div>
             </div>
 
             <details className="mt-3">

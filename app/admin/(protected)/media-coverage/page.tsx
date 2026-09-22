@@ -31,47 +31,51 @@ export default async function MediaCoverageAdminPage() {
       <div className="mt-6 space-y-3">
         {features.map((f, index) => (
           <div key={f.id} className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
-            <div className="flex items-center gap-3">
-              {f.thumbnail ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={f.thumbnail} alt="" className="h-12 w-12 rounded-md object-cover" />
-              ) : (
-                <div className="h-12 w-12 rounded-md bg-white/10" />
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <p className="truncate text-sm font-medium">{f.title}</p>
-                  <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-bone/50">
-                    {f.type}
-                  </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex min-w-[160px] flex-1 items-center gap-3">
+                {f.thumbnail ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={f.thumbnail} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" />
+                ) : (
+                  <div className="h-12 w-12 shrink-0 rounded-md bg-white/10" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="truncate text-sm font-medium">{f.title}</p>
+                    <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-bone/50">
+                      {f.type}
+                    </span>
+                  </div>
+                  <p className="truncate text-xs text-bone/50">{f.outlet}</p>
                 </div>
-                <p className="truncate text-xs text-bone/50">{f.outlet}</p>
               </div>
-              <ReorderButtons
-                canMoveUp={index > 0}
-                canMoveDown={index < features.length - 1}
-                onMoveUp={async () => {
-                  "use server";
-                  await reorderMediaFeature(f.id, "up");
-                }}
-                onMoveDown={async () => {
-                  "use server";
-                  await reorderMediaFeature(f.id, "down");
-                }}
-              />
-              <PublishToggle
-                published={f.published}
-                onToggle={async (next) => {
-                  "use server";
-                  await toggleMediaFeaturePublished(f.id, next);
-                }}
-              />
-              <ConfirmDeleteButton
-                onDelete={async () => {
-                  "use server";
-                  await deleteMediaFeature(f.id);
-                }}
-              />
+              <div className="flex shrink-0 flex-wrap items-center gap-3">
+                <ReorderButtons
+                  canMoveUp={index > 0}
+                  canMoveDown={index < features.length - 1}
+                  onMoveUp={async () => {
+                    "use server";
+                    await reorderMediaFeature(f.id, "up");
+                  }}
+                  onMoveDown={async () => {
+                    "use server";
+                    await reorderMediaFeature(f.id, "down");
+                  }}
+                />
+                <PublishToggle
+                  published={f.published}
+                  onToggle={async (next) => {
+                    "use server";
+                    await toggleMediaFeaturePublished(f.id, next);
+                  }}
+                />
+                <ConfirmDeleteButton
+                  onDelete={async () => {
+                    "use server";
+                    await deleteMediaFeature(f.id);
+                  }}
+                />
+              </div>
             </div>
 
             <details className="mt-3">

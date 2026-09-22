@@ -40,42 +40,46 @@ export default async function TeamAdminPage() {
       <div className="mt-6 space-y-3">
         {members.map((member, index) => (
           <div key={member.id} className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
-            <div className="flex items-center gap-3">
-              {member.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={member.image} alt="" className="h-12 w-12 rounded-full object-cover" />
-              ) : (
-                <div className="h-12 w-12 rounded-full bg-white/10" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{member.name}</p>
-                <p className="truncate text-xs text-bone/50">{member.role}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex min-w-[160px] flex-1 items-center gap-3">
+                {member.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={member.image} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+                ) : (
+                  <div className="h-12 w-12 shrink-0 rounded-full bg-white/10" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{member.name}</p>
+                  <p className="truncate text-xs text-bone/50">{member.role}</p>
+                </div>
               </div>
-              <ReorderButtons
-                canMoveUp={index > 0}
-                canMoveDown={index < members.length - 1}
-                onMoveUp={async () => {
-                  "use server";
-                  await reorderTeamMember(member.id, "up");
-                }}
-                onMoveDown={async () => {
-                  "use server";
-                  await reorderTeamMember(member.id, "down");
-                }}
-              />
-              <PublishToggle
-                published={member.published}
-                onToggle={async (next) => {
-                  "use server";
-                  await toggleTeamMemberPublished(member.id, next);
-                }}
-              />
-              <ConfirmDeleteButton
-                onDelete={async () => {
-                  "use server";
-                  await deleteTeamMember(member.id);
-                }}
-              />
+              <div className="flex shrink-0 flex-wrap items-center gap-3">
+                <ReorderButtons
+                  canMoveUp={index > 0}
+                  canMoveDown={index < members.length - 1}
+                  onMoveUp={async () => {
+                    "use server";
+                    await reorderTeamMember(member.id, "up");
+                  }}
+                  onMoveDown={async () => {
+                    "use server";
+                    await reorderTeamMember(member.id, "down");
+                  }}
+                />
+                <PublishToggle
+                  published={member.published}
+                  onToggle={async (next) => {
+                    "use server";
+                    await toggleTeamMemberPublished(member.id, next);
+                  }}
+                />
+                <ConfirmDeleteButton
+                  onDelete={async () => {
+                    "use server";
+                    await deleteTeamMember(member.id);
+                  }}
+                />
+              </div>
             </div>
 
             <details className="mt-3">

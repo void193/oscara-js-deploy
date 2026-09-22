@@ -29,42 +29,46 @@ export default async function SocialAdminPage() {
       <div className="mt-6 space-y-3">
         {posts.map((post, index) => (
           <div key={post.id} className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
-            <div className="flex items-center gap-3">
-              {post.thumbnail ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={post.thumbnail} alt="" className="h-12 w-12 rounded-md object-cover" />
-              ) : (
-                <div className="h-12 w-12 rounded-md bg-white/10" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium capitalize">{post.platform}</p>
-                <p className="truncate text-xs text-bone/50">{post.caption || post.embedUrl}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex min-w-[160px] flex-1 items-center gap-3">
+                {post.thumbnail ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={post.thumbnail} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" />
+                ) : (
+                  <div className="h-12 w-12 shrink-0 rounded-md bg-white/10" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium capitalize">{post.platform}</p>
+                  <p className="truncate text-xs text-bone/50">{post.caption || post.embedUrl}</p>
+                </div>
               </div>
-              <ReorderButtons
-                canMoveUp={index > 0}
-                canMoveDown={index < posts.length - 1}
-                onMoveUp={async () => {
-                  "use server";
-                  await reorderSocialPost(post.id, "up");
-                }}
-                onMoveDown={async () => {
-                  "use server";
-                  await reorderSocialPost(post.id, "down");
-                }}
-              />
-              <PublishToggle
-                published={post.published}
-                onToggle={async (next) => {
-                  "use server";
-                  await toggleSocialPostPublished(post.id, next);
-                }}
-              />
-              <ConfirmDeleteButton
-                onDelete={async () => {
-                  "use server";
-                  await deleteSocialPost(post.id);
-                }}
-              />
+              <div className="flex shrink-0 flex-wrap items-center gap-3">
+                <ReorderButtons
+                  canMoveUp={index > 0}
+                  canMoveDown={index < posts.length - 1}
+                  onMoveUp={async () => {
+                    "use server";
+                    await reorderSocialPost(post.id, "up");
+                  }}
+                  onMoveDown={async () => {
+                    "use server";
+                    await reorderSocialPost(post.id, "down");
+                  }}
+                />
+                <PublishToggle
+                  published={post.published}
+                  onToggle={async (next) => {
+                    "use server";
+                    await toggleSocialPostPublished(post.id, next);
+                  }}
+                />
+                <ConfirmDeleteButton
+                  onDelete={async () => {
+                    "use server";
+                    await deleteSocialPost(post.id);
+                  }}
+                />
+              </div>
             </div>
 
             <details className="mt-3">

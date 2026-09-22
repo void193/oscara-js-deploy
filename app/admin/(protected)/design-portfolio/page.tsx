@@ -59,47 +59,51 @@ export default async function DesignPortfolioAdminPage() {
 
               <div className="mt-4 space-y-3">
                 {items.map((work, index) => (
-                  <div key={work.id} className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.02] p-4">
-                    {work.featuredImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={work.featuredImage} alt="" className="h-12 w-12 rounded-md object-cover" />
-                    ) : (
-                      <div className="h-12 w-12 rounded-md bg-white/10" />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{work.title}</p>
-                      <p className="truncate text-xs text-bone/50">
-                        {work.roomType || "No room type"} · {work._count.images} gallery images
-                      </p>
+                  <div key={work.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-white/[0.02] p-4">
+                    <div className="flex min-w-[160px] flex-1 items-center gap-3">
+                      {work.featuredImage ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={work.featuredImage} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" />
+                      ) : (
+                        <div className="h-12 w-12 shrink-0 rounded-md bg-white/10" />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{work.title}</p>
+                        <p className="truncate text-xs text-bone/50">
+                          {work.roomType || "No room type"} · {work._count.images} gallery images
+                        </p>
+                      </div>
                     </div>
-                    <Link href={`/admin/design-portfolio/${work.id}`} className="text-xs text-gold-300 hover:text-gold-200">
-                      Manage
-                    </Link>
-                    <ReorderButtons
-                      canMoveUp={index > 0}
-                      canMoveDown={index < items.length - 1}
-                      onMoveUp={async () => {
-                        "use server";
-                        await reorderDesignWork(work.id, "up");
-                      }}
-                      onMoveDown={async () => {
-                        "use server";
-                        await reorderDesignWork(work.id, "down");
-                      }}
-                    />
-                    <PublishToggle
-                      published={work.published}
-                      onToggle={async (next) => {
-                        "use server";
-                        await toggleDesignWorkPublished(work.id, next);
-                      }}
-                    />
-                    <ConfirmDeleteButton
-                      onDelete={async () => {
-                        "use server";
-                        await deleteDesignWork(work.id);
-                      }}
-                    />
+                    <div className="flex shrink-0 flex-wrap items-center gap-3">
+                      <Link href={`/admin/design-portfolio/${work.id}`} className="text-xs text-gold-300 hover:text-gold-200">
+                        Manage
+                      </Link>
+                      <ReorderButtons
+                        canMoveUp={index > 0}
+                        canMoveDown={index < items.length - 1}
+                        onMoveUp={async () => {
+                          "use server";
+                          await reorderDesignWork(work.id, "up");
+                        }}
+                        onMoveDown={async () => {
+                          "use server";
+                          await reorderDesignWork(work.id, "down");
+                        }}
+                      />
+                      <PublishToggle
+                        published={work.published}
+                        onToggle={async (next) => {
+                          "use server";
+                          await toggleDesignWorkPublished(work.id, next);
+                        }}
+                      />
+                      <ConfirmDeleteButton
+                        onDelete={async () => {
+                          "use server";
+                          await deleteDesignWork(work.id);
+                        }}
+                      />
+                    </div>
                   </div>
                 ))}
                 {items.length === 0 && <p className="text-sm text-bone/40">Nothing here yet.</p>}
