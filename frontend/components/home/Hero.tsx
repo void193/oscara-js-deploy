@@ -55,9 +55,21 @@ export function Hero({ heroImage, heroVideoUrl }: { heroImage: string; heroVideo
     video.addEventListener("loadedmetadata", onLoaded);
     video.addEventListener("canplay", onReady);
     if (video.readyState >= 3) onReady(); // already buffered by the time this attaches
+
+    // The `autoPlay` attribute isn't honored reliably everywhere (mobile
+    // data-saver modes, some in-app/embedded browser webviews) even when
+    // muted+playsInline — when it's silently skipped the video just sits on
+    // its poster frame, which is indistinguishable from a static photo. A
+    // programmatic play() is a broader-supported second attempt; retry once
+    // more on canplay in case the first attempt fired before enough of the
+    // video had buffered to actually start.
+    const tryPlay = () => { video.play().catch(() => {}); };
+    tryPlay();
+    video.addEventListener("canplay", tryPlay);
     return () => {
       video.removeEventListener("loadedmetadata", onLoaded);
       video.removeEventListener("canplay", onReady);
+      video.removeEventListener("canplay", tryPlay);
     };
   }, []);
 

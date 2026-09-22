@@ -28,23 +28,33 @@ export function GoldWordmark({
 
   useEffect(() => {
     function measure() {
+      // The SVG is CSS-hidden (display:none) below the `sm` breakpoint, so a
+      // measurement taken while hidden — on a mobile-width mount, or on any
+      // resize/orientation-change that hasn't yet crossed back over `sm` —
+      // reads an all-zero getBBox(). Skip those: keeping the previous (or
+      // default) box is always better than locking the viewBox to 0, which
+      // clips the wordmark out of its own SVG and leaves only the small
+      // sparkle glyph visible.
       if (textRef.current) {
         const bbox = textRef.current.getBBox();
-        setBox({ width: bbox.width, height: bbox.height, x: bbox.x, y: bbox.y });
+        if (bbox.width > 0 && bbox.height > 0) {
+          setBox({ width: bbox.width, height: bbox.height, x: bbox.x, y: bbox.y });
+        }
       }
       if (iLetterRef.current) {
         const ib = iLetterRef.current.getBBox();
-        setIBox({ x: ib.x, width: ib.width });
+        if (ib.width > 0) {
+          setIBox({ x: ib.x, width: ib.width });
+        }
       }
     }
 
-    // Measures immediately (covers the common case), then again once the
-    // custom brand font has actually finished loading. If the first measure
-    // happens before that font is applied, getBBox() reads the fallback
-    // font's (usually narrower) metrics — the viewBox then stays locked to
-    // that wrong size even after the real font swaps in, clipping the text
-    // out of its own SVG (leaving only the small sparkle glyph visible,
-    // since its position isn't as sensitive to the exact text metrics).
+    // Measures immediately (covers the common case), again once the custom
+    // brand font has actually finished loading (fallback-font metrics are
+    // usually narrower than the real ones), and again on every resize —
+    // crossing the `sm` breakpoint post-mount (rotating a phone to
+    // landscape, resizing the window) is exactly when the SVG flips from
+    // hidden to visible, so it needs a fresh measurement at that point too.
     measure();
     let cancelled = false;
     if (typeof document !== "undefined" && "fonts" in document) {
@@ -52,8 +62,12 @@ export function GoldWordmark({
         if (!cancelled) measure();
       });
     }
+    window.addEventListener("resize", measure);
+    window.addEventListener("orientationchange", measure);
     return () => {
       cancelled = true;
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("orientationchange", measure);
     };
   }, [text, fontSize]);
 
