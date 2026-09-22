@@ -63,7 +63,7 @@ export function Footer({
       />
 
       <div className="relative mx-auto max-w-7xl px-6 md:px-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
           <div className="flex flex-col gap-4">
             <LionMark size={52} />
             <GoldWordmark className="h-auto w-full max-w-[260px] self-start" fontSize={64} />
@@ -91,7 +91,7 @@ export function Footer({
             <p className="text-gold-300 text-[11px] uppercase tracking-widest2 mb-2">Contact</p>
             <p className="text-sm text-bone/70">{phone || "[FILL: Phone]"}</p>
             {phoneSecondary && <p className="text-sm text-bone/70">{phoneSecondary}</p>}
-            <p className="text-sm text-bone/70">{email || "[FILL: Email]"}</p>
+            <p className="text-sm text-bone/70 break-words">{email || "[FILL: Email]"}</p>
             <div className="mt-1 flex flex-col gap-1 text-sm text-bone/70">
               <p>
                 {locationPrimaryName || "[FILL: Primary location]"}

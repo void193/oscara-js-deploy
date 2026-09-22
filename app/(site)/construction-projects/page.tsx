@@ -19,7 +19,7 @@ export default async function ConstructionProjectsPage() {
           <GoldLabel>Case Studies</GoldLabel>
         </Reveal>
         <Reveal delay={0.1}>
-          <h1 className="mt-4 font-display text-5xl font-bold text-gold-3d sm:text-6xl md:text-7xl">Construction Projects</h1>
+          <h1 className="mt-4 font-display text-4xl font-bold text-gold-3d sm:text-6xl md:text-7xl">Construction Projects</h1>
         </Reveal>
         <Reveal delay={0.15}>
           <p className="mt-6 max-w-xl text-base text-bone/60 sm:text-lg">
