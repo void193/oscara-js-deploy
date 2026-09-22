@@ -27,14 +27,34 @@ export function GoldWordmark({
   const afterI = iIndex >= 0 ? secondWord.slice(iIndex + 1) : "";
 
   useEffect(() => {
-    if (textRef.current) {
-      const bbox = textRef.current.getBBox();
-      setBox({ width: bbox.width, height: bbox.height, x: bbox.x, y: bbox.y });
+    function measure() {
+      if (textRef.current) {
+        const bbox = textRef.current.getBBox();
+        setBox({ width: bbox.width, height: bbox.height, x: bbox.x, y: bbox.y });
+      }
+      if (iLetterRef.current) {
+        const ib = iLetterRef.current.getBBox();
+        setIBox({ x: ib.x, width: ib.width });
+      }
     }
-    if (iLetterRef.current) {
-      const ib = iLetterRef.current.getBBox();
-      setIBox({ x: ib.x, width: ib.width });
+
+    // Measures immediately (covers the common case), then again once the
+    // custom brand font has actually finished loading. If the first measure
+    // happens before that font is applied, getBBox() reads the fallback
+    // font's (usually narrower) metrics — the viewBox then stays locked to
+    // that wrong size even after the real font swaps in, clipping the text
+    // out of its own SVG (leaving only the small sparkle glyph visible,
+    // since its position isn't as sensitive to the exact text metrics).
+    measure();
+    let cancelled = false;
+    if (typeof document !== "undefined" && "fonts" in document) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) measure();
+      });
     }
+    return () => {
+      cancelled = true;
+    };
   }, [text, fontSize]);
 
   const pad = fontSize * 0.35;
