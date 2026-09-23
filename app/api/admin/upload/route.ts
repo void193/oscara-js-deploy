@@ -70,26 +70,45 @@ export async function POST(request: NextRequest) {
 
   let buffer: Buffer = Buffer.from(await file.arrayBuffer());
   let outExt = ext;
+  const isHero = section === "hero";
 
   if (isVideo) {
     // Phone-camera footage is routinely 4K/HEVC at 80-100+ Mbps — that's the
     // difference between a video that starts instantly and one that spins
     // for a minute on a visitor's connection. Re-encode to a capped,
     // faststart-flagged MP4; silently keep the original if ffmpeg isn't
-    // available on this server (see transcodeVideoForWeb).
-    const transcoded = await transcodeVideoForWeb(buffer);
+    // available on this server (see transcodeVideoForWeb). The hero video
+    // is always rendered muted (audio is pure dead weight, drop it), plays
+    // full-bleed on the very first screen visitors see, and only gets
+    // replaced rarely — worth spending extra encode time (preset "slow")
+    // for meaningfully better quality-per-byte than everyday uploads need.
+    const transcoded = await transcodeVideoForWeb(buffer, isHero ? { crf: 20, muted: true, preset: "slow" } : undefined);
     if (transcoded) {
       buffer = transcoded;
       outExt = "mp4";
     }
   }
 
-  const filename = `${baseName}-${crypto.randomUUID()}.${outExt}`;
+  const uuid = crypto.randomUUID();
+  const filename = `${baseName}-${uuid}.${outExt}`;
 
   const dir = path.join(process.cwd(), "public", "uploads", section);
   await mkdir(dir, { recursive: true });
 
   await writeFile(path.join(dir, filename), buffer);
+
+  // The hero video plays full-bleed behind the whole first screen, so it's
+  // worth shipping a second, much smaller variant for phones — Hero.tsx
+  // picks between them with <source media>, matched by this exact
+  // "-mobile" naming convention. If this step fails or ffmpeg is missing,
+  // the page just falls back to the one video for everyone (see Hero.tsx).
+  if (isHero && isVideo && outExt === "mp4") {
+    const mobile = await transcodeVideoForWeb(Buffer.from(await file.arrayBuffer()), { maxWidth: 854, crf: 22, muted: true, preset: "slow" });
+    if (mobile) {
+      const mobileFilename = `${baseName}-${uuid}-mobile.${outExt}`;
+      await writeFile(path.join(dir, mobileFilename), mobile);
+    }
+  }
 
   return NextResponse.json({
     url: `/uploads/${section}/${filename}`,

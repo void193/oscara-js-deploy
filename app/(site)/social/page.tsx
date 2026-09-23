@@ -4,6 +4,7 @@ import { GoldLabel } from "@/components/ui/GoldLabel";
 import { Reveal } from "@/components/ui/Reveal";
 import { LionMark } from "@/components/LionMark";
 import { SocialIcon, SocialIconRow, type SocialPlatformKey } from "@/components/SocialIcons";
+import { SocialEmbedFrame } from "@/components/SocialEmbedFrame";
 import { getSocialEmbed } from "@/lib/socialEmbed";
 
 const platformKeyMap: Record<string, { urlField: "instagramUrl" | "facebookUrl" | "tiktokUrl"; icon: SocialPlatformKey }> = {
@@ -102,45 +103,15 @@ export default async function SocialPage() {
                   </div>
 
                   {embed ? (
-                    <div className={`relative w-full overflow-hidden bg-black ${embed.aspect === "tall" ? "aspect-[9/16]" : "aspect-[4/5]"}`}>
-                      <iframe
-                        src={embed.src}
-                        loading="lazy"
-                        allow="autoplay; encrypted-media; picture-in-picture"
-                        allowFullScreen
-                        className="absolute inset-0 h-full w-full border-0"
-                      />
-                    </div>
+                    <SocialEmbedFrame
+                      src={embed.src}
+                      aspect={embed.aspect}
+                      fallback={
+                        <ThumbnailFallback href={href} thumbnail={p.thumbnail} caption={p.caption} platform={p.platform} body={body} tags={tags} />
+                      }
+                    />
                   ) : (
-                    <a href={href} target="_blank" rel="noopener noreferrer" className="relative block aspect-[9/16] w-full overflow-hidden">
-                      {p.thumbnail ? (
-                        <Image
-                          src={p.thumbnail}
-                          alt={p.caption || p.platform}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 33vw"
-                          className="object-contain saturate-[1.08] contrast-[1.03] transition-transform duration-[1200ms] ease-luxe group-hover:scale-110"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-bone/30 text-xs">[FILL]</div>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/15 via-transparent to-gold-500/10 mix-blend-overlay" />
-                      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(8,4,14,0.55)_100%)]" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/10 to-transparent" />
-
-                      <div className="absolute right-3 top-3 flex flex-col items-center gap-4 text-bone">
-                        <ReactionGlyph kind="like" />
-                        <ReactionGlyph kind="comment" />
-                        <ReactionGlyph kind="share" />
-                      </div>
-
-                      <div className="absolute inset-x-0 bottom-0 p-4">
-                        {body && <p className="text-sm leading-snug text-bone/90">{body}</p>}
-                        {tags.length > 0 && (
-                          <p className="mt-1.5 text-xs font-semibold text-gold-300">{tags.join(" ")}</p>
-                        )}
-                      </div>
-                    </a>
+                    <ThumbnailFallback href={href} thumbnail={p.thumbnail} caption={p.caption} platform={p.platform} body={body} tags={tags} />
                   )}
 
                   {embed && (body || tags.length > 0) && (
@@ -162,6 +133,52 @@ export default async function SocialPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function ThumbnailFallback({
+  href,
+  thumbnail,
+  caption,
+  platform,
+  body,
+  tags,
+}: {
+  href: string;
+  thumbnail: string | null;
+  caption: string | null;
+  platform: string;
+  body: string | null;
+  tags: string[];
+}) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="relative block aspect-[9/16] w-full overflow-hidden">
+      {thumbnail ? (
+        <Image
+          src={thumbnail}
+          alt={caption || platform}
+          fill
+          sizes="(max-width: 768px) 100vw, 33vw"
+          className="object-contain saturate-[1.08] contrast-[1.03] transition-transform duration-[1200ms] ease-luxe group-hover:scale-110"
+        />
+      ) : (
+        <div className="flex h-full items-center justify-center text-bone/30 text-xs">[FILL]</div>
+      )}
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/15 via-transparent to-gold-500/10 mix-blend-overlay" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(8,4,14,0.55)_100%)]" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/10 to-transparent" />
+
+      <div className="absolute right-3 top-3 flex flex-col items-center gap-4 text-bone">
+        <ReactionGlyph kind="like" />
+        <ReactionGlyph kind="comment" />
+        <ReactionGlyph kind="share" />
+      </div>
+
+      <div className="absolute inset-x-0 bottom-0 p-4">
+        {body && <p className="text-sm leading-snug text-bone/90">{body}</p>}
+        {tags.length > 0 && <p className="mt-1.5 text-xs font-semibold text-gold-300">{tags.join(" ")}</p>}
+      </div>
+    </a>
   );
 }
 

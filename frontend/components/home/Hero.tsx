@@ -32,7 +32,15 @@ function useDelay(base: number) {
 
 export function Hero({ heroImage, heroVideoUrl }: { heroImage: string; heroVideoUrl?: string | null }) {
   const videoSrc = heroVideoUrl || "/video/hero-bg.mp4";
+  // Every hero video upload gets a second, much smaller variant saved
+  // alongside it (see app/api/admin/upload/route.ts) under this exact
+  // "-mobile" naming convention — <source media> below picks it on narrow
+  // screens. Old uploads from before this existed simply don't have one;
+  // the browser silently falls through to the main source when a <source>
+  // 404s, so this stays safe either way.
+  const mobileVideoSrc = videoSrc.replace(/(\.[^./]+)$/, "-mobile$1");
   const [revealed, setRevealed] = useState(false);
+  const [skipVideo, setSkipVideo] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -41,8 +49,25 @@ export function Hero({ heroImage, heroVideoUrl }: { heroImage: string; heroVideo
   }, []);
 
   useEffect(() => {
+    // Respect a device/connection that's explicitly asking for less: no
+    // point spending bandwidth and GPU decode time on background video for
+    // someone who has turned on Data Saver, is on a 2G/3G connection, or
+    // has told their OS they don't want motion — the poster image already
+    // carries the same scene.
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const slowConnection = conn?.saveData || conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g";
+    if (motionQuery.matches || slowConnection) {
+      setSkipVideo(true);
+      // Nothing for <LoadingScreen> to wait for in this case — let it lift
+      // on its own timer instead of sitting through MAX_WAIT_FOR_VIDEO_MS.
+      window.dispatchEvent(new Event("hero-video-ready"));
+    }
+  }, []);
+
+  useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || skipVideo) return;
     video.playbackRate = VIDEO_PLAYBACK_RATE;
     const onLoaded = () => {
       video.playbackRate = VIDEO_PLAYBACK_RATE;
@@ -71,25 +96,40 @@ export function Hero({ heroImage, heroVideoUrl }: { heroImage: string; heroVideo
       video.removeEventListener("canplay", onReady);
       video.removeEventListener("canplay", tryPlay);
     };
-  }, []);
+  }, [skipVideo]);
 
   return (
     <section className="relative flex h-[100svh] min-h-[640px] w-full items-end overflow-hidden bg-ink-950">
       <div className="absolute inset-0">
-        <video
-          key={videoSrc}
-          ref={videoRef}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          poster={heroImage || undefined}
-          className="h-full w-full object-cover"
-          style={{ willChange: "transform" }}
-        >
-          <source src={videoSrc} type="video/mp4" />
-        </video>
+        {skipVideo ? (
+          // Reduced-motion / data-saver / slow-connection path — no <video>
+          // in the DOM at all, so nothing gets requested or decoded. The
+          // poster carries the same scene as a plain background image.
+          heroImage && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={heroImage} alt="" className="h-full w-full object-cover" />
+          )
+        ) : (
+          <video
+            key={videoSrc}
+            ref={videoRef}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            poster={heroImage || undefined}
+            className="h-full w-full object-cover"
+            style={{ willChange: "transform" }}
+          >
+            {/* Matched only below 768px — a phone/low-end device downloads a
+                file roughly a quarter the size of the desktop one instead of
+                the same 1080p asset. Falls through to the source below if a
+                given upload has no mobile variant (see the upload route). */}
+            <source src={mobileVideoSrc} type="video/mp4" media="(max-width: 768px)" />
+            <source src={videoSrc} type="video/mp4" />
+          </video>
+        )}
       </div>
 
       <motion.div
