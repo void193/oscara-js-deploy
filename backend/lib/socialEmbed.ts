@@ -1,5 +1,31 @@
 export type SocialEmbed = { src: string; aspect: "square" | "tall" | "wide" };
 
+const SHORT_LINK_HOSTS = ["vm.tiktok.com", "vt.tiktok.com", "fb.watch"];
+
+/**
+ * People almost always share the short link their phone's share sheet gives
+ * them (vm.tiktok.com/..., fb.watch/...), not the canonical post URL — and a
+ * short link's code is opaque, so getSocialEmbed can't pattern-match it.
+ * Follow the redirect once at save time and store the real URL instead, so
+ * embedding works for what people actually paste in.
+ */
+export async function resolveEmbeddableUrl(url: string): Promise<string> {
+  let host: string;
+  try {
+    host = new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+  if (!SHORT_LINK_HOSTS.includes(host)) return url;
+
+  try {
+    const res = await fetch(url, { method: "GET", redirect: "follow", signal: AbortSignal.timeout(5000) });
+    return res.url || url;
+  } catch {
+    return url;
+  }
+}
+
 /**
  * Builds a direct iframe embed for a public Instagram/TikTok/Facebook post URL,
  * using each platform's official embed endpoint (no API key needed).

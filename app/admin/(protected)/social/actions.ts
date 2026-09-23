@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { deleteUploadedFile } from "@/lib/uploads";
+import { resolveEmbeddableUrl } from "@/lib/socialEmbed";
 
 async function requireUser() {
   const user = await getSessionUser();
@@ -17,14 +18,20 @@ function refresh() {
 
 export async function createSocialPost(formData: FormData) {
   await requireUser();
-  const embedUrl = String(formData.get("embedUrl") ?? "").trim();
-  if (!embedUrl) throw new Error("Link is required");
+  const rawUrl = String(formData.get("embedUrl") ?? "").trim();
+  if (!rawUrl) throw new Error("Link is required");
+  // Public page logic keys everything off uppercase platform strings
+  // ("INSTAGRAM"/"FACEBOOK"/"TIKTOK") — the <select> sends lowercase, and
+  // saving that mismatch silently broke embedding for every post created
+  // through this form (getSocialEmbed's platform check would never match).
+  const platform = String(formData.get("platform") ?? "instagram").toUpperCase();
+  const embedUrl = await resolveEmbeddableUrl(rawUrl);
 
   const maxOrder = await prisma.socialPost.aggregate({ _max: { order: true } });
 
   await prisma.socialPost.create({
     data: {
-      platform: String(formData.get("platform") ?? "instagram"),
+      platform,
       embedUrl,
       caption: (formData.get("caption") as string) || null,
       thumbnail: (formData.get("thumbnail") as string) || null,
@@ -37,13 +44,15 @@ export async function createSocialPost(formData: FormData) {
 
 export async function updateSocialPost(id: string, formData: FormData) {
   await requireUser();
-  const embedUrl = String(formData.get("embedUrl") ?? "").trim();
-  if (!embedUrl) throw new Error("Link is required");
+  const rawUrl = String(formData.get("embedUrl") ?? "").trim();
+  if (!rawUrl) throw new Error("Link is required");
+  const platform = String(formData.get("platform") ?? "instagram").toUpperCase();
+  const embedUrl = await resolveEmbeddableUrl(rawUrl);
 
   await prisma.socialPost.update({
     where: { id },
     data: {
-      platform: String(formData.get("platform") ?? "instagram"),
+      platform,
       embedUrl,
       caption: (formData.get("caption") as string) || null,
       thumbnail: (formData.get("thumbnail") as string) || null,
