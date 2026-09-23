@@ -24,7 +24,9 @@ export const metadata: Metadata = {
   title: "Ojaskaraa Builders",
   description:
     "Ojaskaraa Builders — premium residential and commercial construction, architecture, and design in Bharatpur & Kathmandu, Nepal.",
-  icons: { icon: "/logo-mark.png" },
+  // Favicon/apple-touch-icon come from app/icon.png + app/apple-icon.png
+  // (Next.js file convention — picked up automatically, no manual link needed)
+  // plus public/favicon.ico for the legacy /favicon.ico browsers request directly.
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
