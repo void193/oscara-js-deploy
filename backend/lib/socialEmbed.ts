@@ -49,6 +49,9 @@ export function getSocialEmbed(platform: string, url: string | null | undefined)
     }
 
     if (platform === "FACEBOOK") {
+      // Facebook's video.php plugin bakes in its own "More Videos" panel on
+      // pause, with no documented parameter to turn it off — playing inline
+      // at all means accepting that panel as part of Facebook's player.
       const isVideo = /\/(reel|videos|watch)\/[\w.?=&/-]*\d/i.test(url);
       const isPost = /\/(posts|photos|permalink)\//i.test(url) || /story_fbid=/i.test(url);
       if (!isVideo && !isPost) return null;

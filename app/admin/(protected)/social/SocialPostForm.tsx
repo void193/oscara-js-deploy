@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MediaUploader } from "@/components/admin/MediaUploader";
 import { SaveForm } from "@/components/admin/SaveForm";
 import { SaveButton } from "@/components/admin/SaveButton";
 import { getSocialEmbed } from "@/lib/socialEmbed";
@@ -25,7 +24,10 @@ export function SocialPostForm({
   initial?: { platform?: string; embedUrl?: string; caption?: string | null; thumbnail?: string | null };
   submitLabel?: string;
 }) {
-  const [thumbnail, setThumbnail] = useState<string | null>(initial?.thumbnail ?? null);
+  // No admin UI to change this anymore (see the removed Thumbnail field
+  // below) — kept only so editing an existing post doesn't wipe out a
+  // thumbnail that was uploaded before that field was removed.
+  const thumbnail = initial?.thumbnail ?? null;
   const [platform, setPlatform] = useState((initial?.platform ?? "INSTAGRAM").toUpperCase());
   const [embedUrl, setEmbedUrl] = useState(initial?.embedUrl ?? "");
 
@@ -87,17 +89,6 @@ export function SocialPostForm({
       <div>
         <label className={labelClass}>Caption</label>
         <textarea name="caption" rows={2} defaultValue={initial?.caption ?? ""} className={inputClass} />
-      </div>
-
-      <div>
-        <label className={labelClass}>Thumbnail</label>
-        {thumbnail && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumbnail} alt="" className="mt-1 h-24 w-24 rounded-md object-cover" />
-        )}
-        <div className="mt-1">
-          <MediaUploader section="social" accept="image/*" label={thumbnail ? "Replace thumbnail" : "Upload thumbnail"} onUploaded={(r) => setThumbnail(r.url)} />
-        </div>
       </div>
 
       <SaveButton label={submitLabel} />

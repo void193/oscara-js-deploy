@@ -107,11 +107,11 @@ export default async function SocialPage() {
                       src={embed.src}
                       aspect={embed.aspect}
                       fallback={
-                        <ThumbnailFallback href={href} thumbnail={p.thumbnail} caption={p.caption} platform={p.platform} body={body} tags={tags} />
+                        <ThumbnailFallback href={href} thumbnail={p.thumbnail} caption={p.caption} platform={p.platform} icon={meta?.icon} body={body} tags={tags} />
                       }
                     />
                   ) : (
-                    <ThumbnailFallback href={href} thumbnail={p.thumbnail} caption={p.caption} platform={p.platform} body={body} tags={tags} />
+                    <ThumbnailFallback href={href} thumbnail={p.thumbnail} caption={p.caption} platform={p.platform} icon={meta?.icon} body={body} tags={tags} />
                   )}
 
                   {embed && (body || tags.length > 0) && (
@@ -141,6 +141,7 @@ function ThumbnailFallback({
   thumbnail,
   caption,
   platform,
+  icon,
   body,
   tags,
 }: {
@@ -148,6 +149,7 @@ function ThumbnailFallback({
   thumbnail: string | null;
   caption: string | null;
   platform: string;
+  icon?: SocialPlatformKey;
   body: string | null;
   tags: string[];
 }) {
@@ -162,7 +164,19 @@ function ThumbnailFallback({
           className="object-contain saturate-[1.08] contrast-[1.03] transition-transform duration-[1200ms] ease-luxe group-hover:scale-110"
         />
       ) : (
-        <div className="flex h-full items-center justify-center text-bone/30 text-xs">[FILL]</div>
+        // No admin-uploaded thumbnail (that upload step is intentionally
+        // gone — a platform embed shows its own real preview when it can
+        // embed at all, so a manually-uploaded image was mostly redundant
+        // except for cases like this one). A branded placeholder reads as
+        // designed; the raw "[FILL]" CMS placeholder text does not.
+        <div className="flex h-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-ink-800 to-ink-900">
+          {icon && (
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/5 text-bone/70">
+              <SocialIcon platform={icon} size={28} />
+            </span>
+          )}
+          <span className="text-xs uppercase tracking-widest2 text-bone/40">View on {platform === "TIKTOK" ? "TikTok" : platform.charAt(0) + platform.slice(1).toLowerCase()}</span>
+        </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-br from-purple-900/15 via-transparent to-gold-500/10 mix-blend-overlay" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(8,4,14,0.55)_100%)]" />
