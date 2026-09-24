@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const LOAD_TIMEOUT_MS = 8000;
+// TikTok's embed page is noticeably heavier than Instagram's/Facebook's —
+// its full player bundle can still be settling well past 8s on an average
+// connection, which was tripping this timeout before the iframe ever got a
+// chance to finish, silently swapping in the thumbnail fallback instead.
+const LOAD_TIMEOUT_MS = 15000;
 
 /**
  * Wraps a platform's embed iframe with a timeout-based fallback: if the
