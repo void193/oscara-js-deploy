@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { DiamondCorner } from "@/components/ui/DiamondCorner";
+import { getYoutubeEmbedUrl, getYoutubeThumbnail } from "@/lib/youtube";
 
 export type TestimonialData = {
   id: string;
@@ -18,20 +19,21 @@ export type TestimonialData = {
 
 export function TestimonialCard({ t }: { t: TestimonialData }) {
   const [playing, setPlaying] = useState(false);
+  const embedUrl = getYoutubeEmbedUrl(t.videoUrl);
+  const thumbnail = t.thumbnail || getYoutubeThumbnail(t.videoUrl);
 
-  if (t.videoUrl) {
+  if (embedUrl) {
     return (
       <div className="group relative aspect-[4/5] w-full overflow-hidden border border-gold-700/30 bg-ink-900">
         <DiamondCorner position="top-left" />
         <DiamondCorner position="bottom-right" />
         {playing ? (
-          <video
-            src={t.videoUrl}
-            controls
-            autoPlay
-            playsInline
-            preload="auto"
-            className="h-full w-full object-contain"
+          <iframe
+            src={embedUrl}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+            title={`Video testimonial from ${t.customerName}`}
+            className="h-full w-full border-0"
           />
         ) : (
           <button
@@ -39,8 +41,8 @@ export function TestimonialCard({ t }: { t: TestimonialData }) {
             className="relative flex h-full w-full items-center justify-center"
             aria-label={`Play testimonial from ${t.customerName}`}
           >
-            {t.thumbnail ? (
-              <Image src={t.thumbnail} alt={t.customerName} fill sizes="480px" className="object-contain" />
+            {thumbnail ? (
+              <Image src={thumbnail} alt={t.customerName} fill sizes="480px" className="object-contain" />
             ) : (
               <div className="absolute inset-0 bg-ink-800" />
             )}

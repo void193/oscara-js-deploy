@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MediaUploader } from "@/components/admin/MediaUploader";
 import { SaveForm } from "@/components/admin/SaveForm";
 import { SaveButton } from "@/components/admin/SaveButton";
+import { getYoutubeVideoId } from "@/lib/youtube";
 
 const inputClass =
   "mt-1 w-full rounded-md border border-white/15 bg-black/20 px-3 py-2 text-sm outline-none focus:border-gold-400";
@@ -42,7 +43,7 @@ export function TestimonialForm({
   return (
     <SaveForm action={action} className="space-y-3">
       <input type="hidden" name="kind" value={kind} />
-      <input type="hidden" name="videoUrl" value={kind === "video" ? videoUrl ?? "" : ""} />
+      {kind !== "video" && <input type="hidden" name="videoUrl" value="" />}
       <input type="hidden" name="thumbnail" value={kind !== "review" ? thumbnail ?? "" : ""} />
 
       <div>
@@ -104,14 +105,24 @@ export function TestimonialForm({
       {kind === "video" && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelClass}>Video</label>
-            {videoUrl && <video src={videoUrl} className="mt-1 h-28 w-full rounded-md object-cover" muted />}
-            <div className="mt-1">
-              <MediaUploader section="testimonials" accept="video/*" label={videoUrl ? "Replace video" : "Upload video"} onUploaded={(r) => setVideoUrl(r.url)} />
-            </div>
+            <label className={labelClass}>YouTube link</label>
+            <input
+              name="videoUrl"
+              required
+              value={videoUrl ?? ""}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="https://www.youtube.com/watch?v=..."
+              className={inputClass}
+            />
+            <p className={`mt-1 text-xs ${videoUrl && !getYoutubeVideoId(videoUrl) ? "text-red-400" : "text-bone/40"}`}>
+              {videoUrl && !getYoutubeVideoId(videoUrl)
+                ? "Doesn't look like a YouTube link — paste the full video URL."
+                : "Paste the video's YouTube URL (watch, youtu.be, or Shorts link all work)."}
+            </p>
           </div>
           <div>
             <label className={labelClass}>Cover photo (optional)</label>
+            <p className="mt-0.5 text-xs text-bone/40">Leave blank to use YouTube&rsquo;s own thumbnail.</p>
             {thumbnail && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={thumbnail} alt="" className="mt-1 h-28 w-full rounded-md object-cover" />
