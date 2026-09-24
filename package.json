@@ -14,8 +14,11 @@
     "postinstall": "prisma generate --schema=backend/prisma/schema.prisma"
   },
   "dependencies": {
+    "@libsql/client": "^0.8.1",
+    "@prisma/adapter-libsql": "^5.22.0",
     "@prisma/client": "^5.20.0",
     "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
     "framer-motion": "^11.11.9",
     "next": "16.3.4",
     "react": "^18.3.1",

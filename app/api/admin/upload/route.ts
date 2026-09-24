@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { getSessionUser } from "@/lib/auth";
 import { slugify } from "@/lib/slugify";
 import { transcodeVideoForWeb } from "@/lib/transcodeVideo";
+import { uploadBuffer } from "@/lib/cloudinary";
 
 const ALLOWED_SECTIONS = [
   "hero",
@@ -90,12 +89,13 @@ export async function POST(request: NextRequest) {
   }
 
   const uuid = crypto.randomUUID();
-  const filename = `${baseName}-${uuid}.${outExt}`;
+  const publicId = `${baseName}-${uuid}`;
 
-  const dir = path.join(process.cwd(), "public", "uploads", section);
-  await mkdir(dir, { recursive: true });
-
-  await writeFile(path.join(dir, filename), buffer);
+  const url = await uploadBuffer(buffer, {
+    folder: `oscara/${section}`,
+    publicId,
+    resourceType: isVideo ? "video" : "image",
+  });
 
   // The hero video plays full-bleed behind the whole first screen, so it's
   // worth shipping a second, much smaller variant for phones — Hero.tsx
@@ -105,13 +105,16 @@ export async function POST(request: NextRequest) {
   if (isHero && isVideo && outExt === "mp4") {
     const mobile = await transcodeVideoForWeb(Buffer.from(await file.arrayBuffer()), { maxWidth: 854, crf: 22, muted: true, preset: "slow" });
     if (mobile) {
-      const mobileFilename = `${baseName}-${uuid}-mobile.${outExt}`;
-      await writeFile(path.join(dir, mobileFilename), mobile);
+      await uploadBuffer(mobile, {
+        folder: `oscara/${section}`,
+        publicId: `${publicId}-mobile`,
+        resourceType: "video",
+      });
     }
   }
 
   return NextResponse.json({
-    url: `/uploads/${section}/${filename}`,
+    url,
     mediaType: isVideo ? "video" : "image",
   });
 }
