@@ -17,6 +17,7 @@ export default async function TestimonialsPage() {
 
   return (
     <div className="bg-ink-950 pt-32 pb-28">
+      {/* DIAGNOSTIC-MARKER-BUILD-7788 videoCount={videos.length} firstVideoUrl={videos[0]?.videoUrl ?? "none"} */}
       <div className="mx-auto max-w-6xl px-6 md:px-10">
         <Reveal>
           <GoldLabel>In Their Words</GoldLabel>
