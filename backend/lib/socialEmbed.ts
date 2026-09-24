@@ -11,12 +11,21 @@ const SHORT_LINK_HOSTS = ["vm.tiktok.com", "vt.tiktok.com", "fb.watch"];
  */
 export async function resolveEmbeddableUrl(url: string): Promise<string> {
   let host: string;
+  let pathname: string;
   try {
-    host = new URL(url).hostname.replace(/^www\./, "");
+    const parsed = new URL(url);
+    host = parsed.hostname.replace(/^www\./, "");
+    pathname = parsed.pathname;
   } catch {
     return url;
   }
-  if (!SHORT_LINK_HOSTS.includes(host)) return url;
+  // Facebook's mobile share-sheet link (facebook.com/share/r/<code>/ for
+  // reels, /share/p/<code>/ for posts) is a short link too, just served
+  // from the same host as canonical post URLs rather than a distinct one
+  // like fb.watch — so it needs its own path-based check instead of the
+  // plain host list below.
+  const isFacebookShareLink = host === "facebook.com" && pathname.startsWith("/share/");
+  if (!SHORT_LINK_HOSTS.includes(host) && !isFacebookShareLink) return url;
 
   try {
     const res = await fetch(url, { method: "GET", redirect: "follow", signal: AbortSignal.timeout(5000) });
