@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { slugify } from "@/lib/slugify";
-import { transcodeVideoForWeb } from "@/lib/transcodeVideo";
 import { uploadBuffer } from "@/lib/cloudinary";
 
 const ALLOWED_SECTIONS = [
@@ -66,52 +65,22 @@ export async function POST(request: NextRequest) {
   }
 
   const baseName = slugify(file.name.replace(/\.[^.]+$/, "")) || "file";
-
-  let buffer: Buffer = Buffer.from(await file.arrayBuffer());
-  let outExt = ext;
-  const isHero = section === "hero";
-
-  if (isVideo) {
-    // Phone-camera footage is routinely 4K/HEVC at 80-100+ Mbps — that's the
-    // difference between a video that starts instantly and one that spins
-    // for a minute on a visitor's connection. Re-encode to a capped,
-    // faststart-flagged MP4; silently keep the original if ffmpeg isn't
-    // available on this server (see transcodeVideoForWeb). The hero video
-    // is always rendered muted (audio is pure dead weight, drop it), plays
-    // full-bleed on the very first screen visitors see, and only gets
-    // replaced rarely — worth spending extra encode time (preset "slow")
-    // for meaningfully better quality-per-byte than everyday uploads need.
-    const transcoded = await transcodeVideoForWeb(buffer, isHero ? { crf: 20, muted: true, preset: "slow" } : undefined);
-    if (transcoded) {
-      buffer = transcoded;
-      outExt = "mp4";
-    }
-  }
+  const buffer: Buffer = Buffer.from(await file.arrayBuffer());
 
   const uuid = crypto.randomUUID();
   const publicId = `${baseName}-${uuid}`;
 
+  // Video/image optimization (resolution/bitrate/format) happens on
+  // Cloudinary's infrastructure via the q_auto,f_auto transformation baked
+  // into the returned URL (see uploadBuffer) — not locally with ffmpeg.
+  // Render's free-tier CPU is far too throttled for that (a 2MB clip took
+  // 58s to transcode locally, timing out the admin panel on anything
+  // bigger), so this route just ships the raw file straight to Cloudinary.
   const url = await uploadBuffer(buffer, {
     folder: `oscara/${section}`,
     publicId,
     resourceType: isVideo ? "video" : "image",
   });
-
-  // The hero video plays full-bleed behind the whole first screen, so it's
-  // worth shipping a second, much smaller variant for phones — Hero.tsx
-  // picks between them with <source media>, matched by this exact
-  // "-mobile" naming convention. If this step fails or ffmpeg is missing,
-  // the page just falls back to the one video for everyone (see Hero.tsx).
-  if (isHero && isVideo && outExt === "mp4") {
-    const mobile = await transcodeVideoForWeb(Buffer.from(await file.arrayBuffer()), { maxWidth: 854, crf: 22, muted: true, preset: "slow" });
-    if (mobile) {
-      await uploadBuffer(mobile, {
-        folder: `oscara/${section}`,
-        publicId: `${publicId}-mobile`,
-        resourceType: "video",
-      });
-    }
-  }
 
   return NextResponse.json({
     url,

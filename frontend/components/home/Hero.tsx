@@ -32,13 +32,16 @@ function useDelay(base: number) {
 
 export function Hero({ heroImage, heroVideoUrl }: { heroImage: string; heroVideoUrl?: string | null }) {
   const videoSrc = heroVideoUrl || "/video/hero-bg.mp4";
-  // Every hero video upload gets a second, much smaller variant saved
-  // alongside it (see app/api/admin/upload/route.ts) under this exact
-  // "-mobile" naming convention — <source media> below picks it on narrow
-  // screens. Old uploads from before this existed simply don't have one;
-  // the browser silently falls through to the main source when a <source>
-  // 404s, so this stays safe either way.
-  const mobileVideoSrc = videoSrc.replace(/(\.[^./]+)$/, "-mobile$1");
+  // The mobile variant is generated on the fly by Cloudinary via a w_854
+  // resize transformation inserted into the URL — not a separately
+  // pre-transcoded file (see app/api/admin/upload/route.ts; local ffmpeg
+  // transcoding was removed since Render's free-tier CPU is far too
+  // throttled for it). Non-Cloudinary sources (e.g. the bundled default
+  // background video) have no smaller variant, so <source media> just
+  // points both sizes at the same file for those.
+  const mobileVideoSrc = videoSrc.includes("res.cloudinary.com/")
+    ? videoSrc.replace("/upload/", "/upload/w_854/")
+    : videoSrc;
   const [revealed, setRevealed] = useState(false);
   const [skipVideo, setSkipVideo] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);

@@ -28,9 +28,12 @@ export function MediaUploader({
     formData.set("file", file);
     formData.set("section", section);
     const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data?.error || `Upload failed for ${file.name}`);
+    // A timeout/proxy error (e.g. a 502/504 from the host) returns an HTML
+    // or empty body, not JSON — parse defensively so that shows up as a
+    // readable error instead of crashing on res.json() itself.
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) {
+      throw new Error(data?.error || `Upload failed for ${file.name} (HTTP ${res.status})`);
     }
     return data as UploadResult;
   }

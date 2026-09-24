@@ -23,23 +23,34 @@ function uploadOnce(
     };
     const callback: import("cloudinary").UploadResponseCallback = (error, result) => {
       if (error || !result) return reject(error ?? new Error("Cloudinary upload failed"));
-      // Cloudinary's secure_url embeds a version segment (/v169.../) that's
-      // only a cache-busting hint — dropping it gives a stable URL that
-      // always resolves to the current asset. Frontend/Hero.tsx derives a
-      // "-mobile" variant URL by string-replacing the extension on the
-      // stored URL (see Hero.tsx); a version segment that differs between
-      // the desktop/mobile uploads would silently break that trick.
-      resolve(result.secure_url.replace(/\/v\d+\//, "/"));
+      // Two things baked into the stored URL:
+      // 1. Drop the version segment (/v169.../) — it's only a cache-busting
+      //    hint; a stable URL without it still always resolves to the
+      //    current asset, and keeps URLs predictable for step 2 and for
+      //    Hero.tsx's mobile-variant derivation.
+      // 2. Insert Cloudinary's q_auto,f_auto transformation right after
+      //    /upload/ — this asks Cloudinary's own infrastructure to
+      //    compress/reformat the asset for delivery (e.g. serve video as a
+      //    smaller-bitrate format, images as WebP/AVIF when supported)
+      //    instead of doing that with local ffmpeg. Render's free-tier CPU
+      //    is far too throttled for that (a 2MB clip took 58s to transcode
+      //    locally, timing out the admin panel on anything bigger) — this
+      //    moves the work off our server entirely.
+      const versionless = result.secure_url.replace(/\/v\d+\//, "/");
+      resolve(versionless.replace("/upload/", "/upload/q_auto,f_auto/"));
     };
 
-    // Large videos time out easily as a single request over a
-    // slow/variable connection — upload_chunked_stream splits them into
-    // chunks (6MB default) so a hiccup only costs one chunk, not the
-    // whole upload. Images stay on the plain stream upload.
-    const stream =
-      options.resourceType === "video"
-        ? cloudinary.uploader.upload_chunked_stream(uploadOptions, callback)
-        : cloudinary.uploader.upload_stream(uploadOptions, callback);
+    // Chunked upload has real per-request overhead (session init, one
+    // round trip per chunk) — worth it only once a single request is
+    // actually likely to time out. Measured: a 2MB video via
+    // upload_chunked_stream took 44-58s, the same file via plain
+    // upload_stream took 10s. Only route genuinely large videos through
+    // chunking; everything else uses the plain, faster path.
+    const CHUNK_THRESHOLD_BYTES = 20 * 1024 * 1024; // 20MB
+    const useChunked = options.resourceType === "video" && buffer.length > CHUNK_THRESHOLD_BYTES;
+    const stream = useChunked
+      ? cloudinary.uploader.upload_chunked_stream(uploadOptions, callback)
+      : cloudinary.uploader.upload_stream(uploadOptions, callback);
     stream.end(buffer);
   });
 }
