@@ -1,7 +1,5 @@
 import bcrypt from "bcryptjs";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "../backend/lib/prisma";
 
 function readArg(name: string): string | undefined {
   const prefix = `--${name}=`;
