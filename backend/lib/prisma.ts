@@ -13,11 +13,13 @@ function createPrismaClient() {
   const tursoToken = process.env.TURSO_AUTH_TOKEN;
 
   if (tursoUrl && tursoToken) {
+    console.log("[prisma] using Turso adapter");
     const libsql = createClient({ url: tursoUrl, authToken: tursoToken });
     const adapter = new PrismaLibSQL(libsql);
     return new PrismaClient({ adapter });
   }
 
+  console.log("[prisma] TURSO_DATABASE_URL/TURSO_AUTH_TOKEN not set — falling back to local DATABASE_URL");
   return new PrismaClient();
 }
 
