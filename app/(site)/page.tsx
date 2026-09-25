@@ -5,6 +5,7 @@ import { WhyChooseUs } from "@/components/home/WhyChooseUs";
 import { MediaCoverage } from "@/components/home/MediaCoverage";
 import { WhyChooseOjaskaraa } from "@/components/home/WhyChooseOjaskaraa";
 import { TestimonialsTeaser } from "@/components/home/TestimonialsTeaser";
+import { AreasServedFaq } from "@/components/home/AreasServedFaq";
 import { FinalCta } from "@/components/home/FinalCta";
 
 export default async function HomePage() {
@@ -40,6 +41,7 @@ export default async function HomePage() {
       <MediaCoverage features={mediaFeatures} />
       <WhyChooseOjaskaraa />
       <TestimonialsTeaser testimonials={testimonials} />
+      <AreasServedFaq />
 
       <FinalCta title={settings?.finalCtaTitle ?? null} body={settings?.finalCtaBody ?? null} phone={settings?.phone} />
     </>

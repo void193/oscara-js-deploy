@@ -123,7 +123,15 @@ export default async function SocialPage() {
 
                   {embed && (body || tags.length > 0) && (
                     <div className="px-4 py-3">
-                      {body && <p className="text-sm leading-snug text-bone/80">{body}</p>}
+                      {body && (
+                        // Captions are commonly Nepali/English code-switched
+                        // (Devanagari mixed with English words) — lang="ne"
+                        // is the more accurate tag for that than the
+                        // inherited default of English.
+                        <p lang="ne" className="text-sm leading-snug text-bone/80">
+                          {body}
+                        </p>
+                      )}
                       {tags.length > 0 && <p className="mt-1 text-xs font-semibold text-gold-300">{tags.join(" ")}</p>}
                     </div>
                   )}
@@ -196,7 +204,11 @@ function ThumbnailFallback({
       </div>
 
       <div className="absolute inset-x-0 bottom-0 p-4">
-        {body && <p className="text-sm leading-snug text-bone/90">{body}</p>}
+        {body && (
+          <p lang="ne" className="text-sm leading-snug text-bone/90">
+            {body}
+          </p>
+        )}
         {tags.length > 0 && <p className="mt-1.5 text-xs font-semibold text-gold-300">{tags.join(" ")}</p>}
       </div>
     </a>

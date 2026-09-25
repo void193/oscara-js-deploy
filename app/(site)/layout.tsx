@@ -22,9 +22,14 @@ const brand = Poppins({
 
 const SITE_URL = "https://www.ojaskaraabuilders.com";
 const SITE_NAME = "Ojaskaraa Builders";
-const SITE_TITLE = `${SITE_NAME} | Best Construction Company & Civil Engineers in Chitwan & Kathmandu, Nepal`;
+// Kept under ~60 characters so Google never truncates it in results — the
+// geographic keywords (Chitwan/Kathmandu) still carry through the
+// description, JSON-LD, and the homepage's own H1 (see Hero.tsx). Also
+// dropped the "Best" superlative: self-declared superlatives in a <title>
+// read as a spam signal rather than a ranking help.
+const SITE_TITLE = `${SITE_NAME} | Construction & Civil Engineers`;
 const SITE_DESCRIPTION =
-  "Ojaskaraa Builders is a leading construction company and civil engineering firm serving Bharatpur, Chitwan and Kathmandu, Nepal — house construction, structural engineering, architecture and interior design under one roof.";
+  "Ojaskaraa Builders is a construction company and civil engineering firm serving Bharatpur, Chitwan and Kathmandu, Nepal — house construction, structural engineering, architecture and interior design under one roof.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -33,25 +38,6 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
-  keywords: [
-    "Ojaskaraa Builders",
-    "best construction company in Chitwan",
-    "best construction company in Kathmandu",
-    "civil engineer Bharatpur",
-    "civil engineer Kathmandu",
-    "civil engineering services Nepal",
-    "house construction company Bharatpur",
-    "house construction company Kathmandu",
-    "building contractor Chitwan",
-    "building contractor Kathmandu",
-    "structural engineer Nepal",
-    "architecture firm Nepal",
-    "interior design company Nepal",
-    "home builders Nepal",
-    "residential construction Nepal",
-    "commercial construction Nepal",
-    "construction company near me Nepal",
-  ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -82,6 +68,7 @@ export const metadata: Metadata = {
 // structured data is worse than incomplete structured data.
 function buildLocalBusinessJsonLd(settings: {
   phone: string | null;
+  phoneSecondary: string | null;
   email: string | null;
   locationPrimaryName: string | null;
   locationPrimaryLabel: string | null;
@@ -90,10 +77,42 @@ function buildLocalBusinessJsonLd(settings: {
   instagramUrl: string | null;
   facebookUrl: string | null;
   tiktokUrl: string | null;
+  whatsappUrl: string | null;
 } | null) {
   if (!settings) return null;
 
-  const telephone = settings.phone ? `+977${settings.phone.replace(/\D/g, "")}` : undefined;
+  const toE164 = (raw: string | null) => (raw ? `+977${raw.replace(/\D/g, "")}` : undefined);
+  const telephone = toE164(settings.phone);
+  const telephoneSecondary = toE164(settings.phoneSecondary);
+  // The WhatsApp click-to-chat link already carries the number Google
+  // needs; parsing it out here means the WhatsApp contact point can never
+  // silently drift from the number the Floating WhatsApp button actually
+  // dials, without hand-maintaining a second copy of it anywhere.
+  const whatsappNumber = settings.whatsappUrl?.match(/phone=(\d+)/)?.[1];
+
+  // Three real numbers, each labeled for what it actually is, instead of
+  // picking one to call "the" phone number — a construction-SEO audit
+  // flagged the previous single-telephone field as inconsistent with the
+  // WhatsApp number shown elsewhere on the site. They're different
+  // legitimate contact channels, not an error, so structured data should
+  // say that explicitly rather than paper over it.
+  const contactPoints = [
+    telephone && { "@type": "ContactPoint", telephone, contactType: "customer service", areaServed: "NP" },
+    telephoneSecondary && {
+      "@type": "ContactPoint",
+      telephone: telephoneSecondary,
+      contactType: "customer service",
+      areaServed: "NP",
+    },
+    whatsappNumber && {
+      "@type": "ContactPoint",
+      telephone: `+${whatsappNumber}`,
+      contactType: "customer service",
+      contactOption: "WhatsApp",
+      areaServed: "NP",
+    },
+  ].filter(Boolean);
+
   const sameAs = [settings.instagramUrl, settings.facebookUrl, settings.tiktokUrl].filter(Boolean) as string[];
   const logo = `${SITE_URL}/icon.png`;
 
@@ -122,16 +141,42 @@ function buildLocalBusinessJsonLd(settings: {
     { "@type": "Country", name: "Nepal" },
   ];
 
-  const offices = [
-    { name: settings.locationPrimaryLabel, locality: settings.locationPrimaryName },
+  // Verified directly against the business's actual Google Maps listing
+  // (the place pin's own coordinates, not the map viewport) — only for the
+  // Bharatpur/main office, since that's the one location we have a
+  // confirmed listing for. Left off the Kathmandu branch rather than
+  // reusing Bharatpur's coordinates for it, which would be wrong data.
+  const BHARATPUR_MAPS_URL =
+    "https://www.google.com/maps/place/Ojaskaraa_Builders/@27.6806875,84.4396875,17z/data=!3m1!4b1!4m6!3m5!1s0x3994e521c9b48197:0xbbf299c13e6c61f7!8m2!3d27.6806875!4d84.4396875!16s%2Fg%2F11t62sj3hw";
+  const bharatpurGeo = {
+    geo: { "@type": "GeoCoordinates", latitude: 27.6806875, longitude: 84.4396875 },
+    hasMap: BHARATPUR_MAPS_URL,
+    addressStreet: "MCJQ+7VF",
+    postalCode: "44200",
+  };
+
+  type OfficeCandidate = {
+    name: string | null;
+    locality: string | null;
+    geo?: { "@type": string; latitude: number; longitude: number };
+    hasMap?: string;
+    addressStreet?: string;
+    postalCode?: string;
+  };
+  const officeCandidates: OfficeCandidate[] = [
+    { name: settings.locationPrimaryLabel, locality: settings.locationPrimaryName, ...bharatpurGeo },
     { name: settings.locationSecondaryLabel, locality: settings.locationSecondaryName },
-  ].filter((o): o is { name: string; locality: string } => Boolean(o.name && o.locality));
+  ];
+  const offices = officeCandidates.filter(
+    (o): o is OfficeCandidate & { name: string; locality: string } => Boolean(o.name && o.locality)
+  );
 
   const businessCommon = {
     image: logo,
     logo,
     url: SITE_URL,
     telephone,
+    contactPoint: contactPoints.length ? contactPoints : undefined,
     email: settings.email ?? undefined,
     knowsAbout,
     areaServed: broadAreaServed,
@@ -143,9 +188,13 @@ function buildLocalBusinessJsonLd(settings: {
     "@id": `${SITE_URL}/#${office.name.toLowerCase().replace(/\s+/g, "-")}`,
     name: `${SITE_NAME} — ${office.name}`,
     ...businessCommon,
+    geo: office.geo,
+    hasMap: office.hasMap,
     address: {
       "@type": "PostalAddress",
+      streetAddress: office.addressStreet,
       addressLocality: office.locality,
+      postalCode: office.postalCode,
       addressCountry: "NP",
     },
   }));

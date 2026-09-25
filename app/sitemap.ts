@@ -26,9 +26,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   ]);
 
+  // No lastModified here — these routes have no single underlying "last
+  // updated" record to point at truthfully, and stamping every request
+  // with new Date() (the previous behavior) told Google every page changed
+  // on every single crawl, which is actively misleading, not just useless.
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((r) => ({
     url: `${SITE_URL}${r.path}`,
-    lastModified: new Date(),
     changeFrequency: r.changeFrequency,
     priority: r.priority,
   }));
@@ -49,11 +52,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // /design/[kind]/[scope] listing pages — only the combinations that
   // actually have published work, so the sitemap never points at an
-  // effectively-empty page.
-  const scopeCombos = new Set(designWorks.map((d) => `${d.kind}/${d.scope}`));
-  const designScopeEntries: MetadataRoute.Sitemap = Array.from(scopeCombos).map((combo) => ({
+  // effectively-empty page. lastModified is the most recent update among
+  // that combo's own works, not new Date() — an honest value instead of
+  // "changed right now" on every single crawl.
+  const scopeLastModified = new Map<string, Date>();
+  for (const d of designWorks) {
+    const combo = `${d.kind}/${d.scope}`;
+    const current = scopeLastModified.get(combo);
+    if (!current || d.updatedAt > current) scopeLastModified.set(combo, d.updatedAt);
+  }
+  const designScopeEntries: MetadataRoute.Sitemap = Array.from(scopeLastModified.entries()).map(([combo, lastModified]) => ({
     url: `${SITE_URL}/design/${combo}`,
-    lastModified: new Date(),
+    lastModified,
     changeFrequency: "monthly",
     priority: 0.5,
   }));

@@ -171,11 +171,22 @@ export function Hero({ heroImage, heroVideoUrl }: { heroImage: string; heroVideo
             transition={{ duration: 1.4, delay: 0.35, ease: revealEase }}
             className="h-px bg-gold-400"
           />
-          <span className="text-xs uppercase tracking-widest2 text-gold-300 font-sans">Ojaskaraa Builders</span>
+          <h1 className="text-xs uppercase tracking-widest2 text-gold-300 font-sans">
+            Ojaskaraa Builders
+            {/* Visually hidden (not display:none — screen readers still read
+                it), so the styled "Ojaskaraa Builders" label above stays
+                exactly as designed while the page's one real <h1> also
+                carries the keyword-rich context search engines look for
+                there. This is the same technique as an icon button's
+                sr-only label — additive context, not hidden keyword
+                stuffing, since nothing here is invisible to the assistive
+                tech it's written for. */}
+            <span className="sr-only"> — Construction Company &amp; Civil Engineers in Chitwan &amp; Kathmandu, Nepal</span>
+          </h1>
         </motion.div>
 
         <div className="relative mt-6 overflow-hidden">
-          <motion.h1
+          <motion.div
             variants={revealWithGoldPulse}
             initial="hidden"
             animate={revealed ? "shown" : "hidden"}
@@ -186,10 +197,10 @@ export function Hero({ heroImage, heroVideoUrl }: { heroImage: string; heroVideo
             className="font-display text-[2.75rem] font-light leading-[1.02] sm:text-6xl md:text-7xl lg:text-8xl xl:text-[6.5rem]"
           >
             We Create
-          </motion.h1>
+          </motion.div>
         </div>
         <div className="relative overflow-hidden">
-          <motion.h1
+          <motion.div
             variants={revealWithGoldPulse}
             initial="hidden"
             animate={revealed ? "shown" : "hidden"}
@@ -200,7 +211,7 @@ export function Hero({ heroImage, heroVideoUrl }: { heroImage: string; heroVideo
             className="font-display text-[2.75rem] font-light leading-[1.02] sm:text-6xl md:text-7xl lg:text-8xl xl:text-[6.5rem]"
           >
             the Future.
-          </motion.h1>
+          </motion.div>
         </div>
 
         <motion.div
