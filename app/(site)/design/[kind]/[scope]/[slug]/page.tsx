@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -8,6 +9,26 @@ import { Reveal } from "@/components/ui/Reveal";
 
 const kindTitles: Record<string, string> = { interior: "Interior Design", exterior: "Exterior Design" };
 const scopeTitles: Record<string, string> = { residential: "Residential", commercial: "Commercial" };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ kind: string; scope: string; slug: string }>;
+}): Promise<Metadata> {
+  const { kind, scope, slug } = await params;
+  if (!kindTitles[kind] || !scopeTitles[scope]) return {};
+
+  const design = await prisma.designWork.findFirst({ where: { slug, kind, scope } });
+  if (!design || !design.published) return {};
+
+  const title = `${design.title} — ${scopeTitles[scope]} ${kindTitles[kind]}`;
+  return {
+    title,
+    description: design.description || `${design.title} — a ${kindTitles[kind].toLowerCase()} project by Ojaskaraa Builders, Nepal.`,
+    alternates: { canonical: `/design/${kind}/${scope}/${slug}` },
+    openGraph: design.featuredImage ? { images: [design.featuredImage] } : undefined,
+  };
+}
 
 export default async function DesignDetailPage({
   params,

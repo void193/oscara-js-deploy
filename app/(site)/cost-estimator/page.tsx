@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { GoldLabel } from "@/components/ui/GoldLabel";
 import { Reveal } from "@/components/ui/Reveal";
 import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { CostEstimatorTool } from "@/components/CostEstimatorTool";
+
+export const metadata: Metadata = {
+  title: "Construction Cost Estimator",
+  description:
+    "Estimate the cost of building your home in Nepal — cement, sand, aggregate, steel and per-square-foot construction rates from Ojaskaraa Builders.",
+  alternates: { canonical: "/cost-estimator" },
+};
 
 const DEFAULT_RATES = {
   cementPerBag: 850,

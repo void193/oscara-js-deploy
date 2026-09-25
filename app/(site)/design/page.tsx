@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { GoldLabel } from "@/components/ui/GoldLabel";
 import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Reveal } from "@/components/ui/Reveal";
+
+export const metadata: Metadata = {
+  title: "Interior & Exterior Design",
+  description:
+    "Residential and commercial interior and exterior design work by Ojaskaraa Builders in Bharatpur and Kathmandu, Nepal.",
+  alternates: { canonical: "/design" },
+};
 
 export default async function DesignOverviewPage() {
   const [interior, exterior] = await Promise.all([

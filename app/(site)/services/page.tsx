@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { GoldLabel } from "@/components/ui/GoldLabel";
 import { Reveal } from "@/components/ui/Reveal";
 import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { ServicesFlow } from "@/components/ServicesFlow";
+
+export const metadata: Metadata = {
+  title: "Our Services",
+  description:
+    "Architecture, engineering, construction and interior design services from Ojaskaraa Builders — end-to-end home building in Bharatpur and Kathmandu, Nepal.",
+  alternates: { canonical: "/services" },
+};
 
 export default async function ServicesPage() {
   const services = await prisma.service.findMany({

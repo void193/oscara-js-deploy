@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { GoldLabel } from "@/components/ui/GoldLabel";
 import { ProjectNumber } from "@/components/ui/ProjectNumber";
 import { Reveal } from "@/components/ui/Reveal";
 import { PhotoSlideshow } from "@/components/ui/PhotoSlideshow";
+
+export const metadata: Metadata = {
+  title: "Construction Projects",
+  description:
+    "Browse completed and ongoing construction projects by Ojaskaraa Builders across Bharatpur, Chitwan and Kathmandu, Nepal.",
+  alternates: { canonical: "/construction-projects" },
+};
 
 export default async function ConstructionProjectsPage() {
   const projects = await prisma.constructionProject.findMany({

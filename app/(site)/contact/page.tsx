@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { GoldLabel } from "@/components/ui/GoldLabel";
 import { Reveal } from "@/components/ui/Reveal";
 import { ContactForm } from "@/components/ContactForm";
 import { SocialIconRow } from "@/components/SocialIcons";
+
+export const metadata: Metadata = {
+  title: "Contact Us",
+  description:
+    "Get in touch with Ojaskaraa Builders — offices in Bharatpur, Chitwan and Teku, Kathmandu, Nepal. Call, WhatsApp or send us your project details.",
+  alternates: { canonical: "/contact" },
+};
 
 export default async function ContactPage() {
   const settings = await prisma.siteSettings.findUnique({ where: { id: "singleton" } });

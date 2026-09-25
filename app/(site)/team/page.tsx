@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { GoldLabel } from "@/components/ui/GoldLabel";
 import { Reveal } from "@/components/ui/Reveal";
 import { DiamondCorner } from "@/components/ui/DiamondCorner";
+
+export const metadata: Metadata = {
+  title: "Our Team",
+  description: "Meet the architects, engineers and builders behind Ojaskaraa Builders in Bharatpur and Kathmandu, Nepal.",
+  alternates: { canonical: "/team" },
+};
 
 export default async function TeamPage() {
   const members = await prisma.teamMember.findMany({

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { GoldLabel } from "@/components/ui/GoldLabel";
@@ -6,6 +7,12 @@ import { LionMark } from "@/components/LionMark";
 import { SocialIcon, SocialIconRow, type SocialPlatformKey } from "@/components/SocialIcons";
 import { SocialEmbedFrame } from "@/components/SocialEmbedFrame";
 import { getSocialEmbed } from "@/lib/socialEmbed";
+
+export const metadata: Metadata = {
+  title: "Social Feed",
+  description: "Photos and reels from Ojaskaraa Builders' Instagram and Facebook — real moments from our job sites and finished projects.",
+  alternates: { canonical: "/social" },
+};
 
 const platformKeyMap: Record<string, { urlField: "instagramUrl" | "facebookUrl" | "tiktokUrl"; icon: SocialPlatformKey }> = {
   INSTAGRAM: { urlField: "instagramUrl", icon: "instagram" },

@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { GoldLabel } from "@/components/ui/GoldLabel";
 import { Reveal } from "@/components/ui/Reveal";
 import { TestimonialCard } from "@/components/TestimonialCard";
 import { GoogleRatingBadge } from "@/components/ui/GoogleRatingBadge";
+
+export const metadata: Metadata = {
+  title: "Client Testimonials",
+  description: "What our clients say about building with Ojaskaraa Builders in Bharatpur and Kathmandu, Nepal.",
+  alternates: { canonical: "/testimonials" },
+};
 
 export default async function TestimonialsPage() {
   const all = await prisma.testimonial.findMany({

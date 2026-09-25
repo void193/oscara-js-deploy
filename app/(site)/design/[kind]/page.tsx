@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -10,6 +11,17 @@ const titles: Record<string, string> = {
   interior: "Interior Design",
   exterior: "Exterior Design",
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ kind: string }> }): Promise<Metadata> {
+  const { kind } = await params;
+  const title = titles[kind];
+  if (!title) return {};
+  return {
+    title,
+    description: `${title} portfolio by Ojaskaraa Builders — residential and commercial ${title.toLowerCase()} work in Bharatpur and Kathmandu, Nepal.`,
+    alternates: { canonical: `/design/${kind}` },
+  };
+}
 
 export default async function DesignKindPage({ params }: { params: Promise<{ kind: string }> }) {
   const { kind } = await params;

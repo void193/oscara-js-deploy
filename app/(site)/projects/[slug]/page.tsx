@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -5,6 +6,24 @@ import { GoldLabel } from "@/components/ui/GoldLabel";
 import { DiamondDivider } from "@/components/ui/DiamondDivider";
 import { ImageGallery } from "@/components/ImageGallery";
 import { Reveal } from "@/components/ui/Reveal";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await prisma.project.findUnique({ where: { slug } });
+  if (!project || !project.published) return {};
+
+  const title = project.location ? `${project.title} — ${project.location}` : project.title;
+  const description =
+    project.description ||
+    `${project.title} — a project by Ojaskaraa Builders${project.location ? ` in ${project.location}` : ""}, Nepal.`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/projects/${slug}` },
+    openGraph: project.featuredImage ? { images: [project.featuredImage] } : undefined,
+  };
+}
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

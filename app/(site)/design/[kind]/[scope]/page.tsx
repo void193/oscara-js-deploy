@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -8,6 +9,23 @@ import { PhotoSlideshow } from "@/components/ui/PhotoSlideshow";
 
 const kindTitles: Record<string, string> = { interior: "Interior Design", exterior: "Exterior Design" };
 const scopeTitles: Record<string, string> = { residential: "Residential", commercial: "Commercial" };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ kind: string; scope: string }>;
+}): Promise<Metadata> {
+  const { kind, scope } = await params;
+  const kindTitle = kindTitles[kind];
+  const scopeTitle = scopeTitles[scope];
+  if (!kindTitle || !scopeTitle) return {};
+  const title = `${scopeTitle} ${kindTitle}`;
+  return {
+    title,
+    description: `${title} projects by Ojaskaraa Builders in Bharatpur and Kathmandu, Nepal.`,
+    alternates: { canonical: `/design/${kind}/${scope}` },
+  };
+}
 
 export default async function DesignScopePage({
   params,
