@@ -6,8 +6,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { DiamondCorner } from "@/components/ui/DiamondCorner";
 
 export const metadata: Metadata = {
-  title: "Our Team",
-  description: "Meet the architects, engineers and builders behind Ojaskaraa Builders in Bharatpur and Kathmandu, Nepal.",
+  title: "Our Team — Civil Engineers & Architects",
+  description: "Meet the civil engineers, architects and builders behind Ojaskaraa Builders in Bharatpur, Chitwan and Kathmandu, Nepal.",
   alternates: { canonical: "/team" },
 };
 

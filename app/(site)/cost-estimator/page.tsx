@@ -6,9 +6,9 @@ import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { CostEstimatorTool } from "@/components/CostEstimatorTool";
 
 export const metadata: Metadata = {
-  title: "Construction Cost Estimator",
+  title: "House Construction Cost Estimator Nepal",
   description:
-    "Estimate the cost of building your home in Nepal — cement, sand, aggregate, steel and per-square-foot construction rates from Ojaskaraa Builders.",
+    "Free construction cost estimator for Nepal — cement, sand, aggregate, steel and per-square-foot house building rates from Ojaskaraa Builders, civil engineers serving Chitwan and Kathmandu.",
   alternates: { canonical: "/cost-estimator" },
 };
 

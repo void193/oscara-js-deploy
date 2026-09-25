@@ -6,9 +6,9 @@ import { ContactForm } from "@/components/ContactForm";
 import { SocialIconRow } from "@/components/SocialIcons";
 
 export const metadata: Metadata = {
-  title: "Contact Us",
+  title: "Contact Us — Bharatpur & Kathmandu Offices",
   description:
-    "Get in touch with Ojaskaraa Builders — offices in Bharatpur, Chitwan and Teku, Kathmandu, Nepal. Call, WhatsApp or send us your project details.",
+    "Get in touch with Ojaskaraa Builders, construction and civil engineering company — offices in Bharatpur, Chitwan and Teku, Kathmandu, Nepal. Call, WhatsApp or send us your project details.",
   alternates: { canonical: "/contact" },
 };
 

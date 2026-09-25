@@ -6,8 +6,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { PhotoSlideshow } from "@/components/ui/PhotoSlideshow";
 
 export const metadata: Metadata = {
-  title: "Our Projects",
-  description: "A portfolio of homes and buildings designed and built by Ojaskaraa Builders across Nepal.",
+  title: "House Building Projects Portfolio",
+  description: "A portfolio of homes and buildings designed and built by Ojaskaraa Builders across Bharatpur, Chitwan, Kathmandu and Nepal.",
   alternates: { canonical: "/projects" },
 };
 

@@ -7,9 +7,9 @@ import { Reveal } from "@/components/ui/Reveal";
 import { PhotoSlideshow } from "@/components/ui/PhotoSlideshow";
 
 export const metadata: Metadata = {
-  title: "Construction Projects",
+  title: "Construction Projects in Chitwan & Kathmandu",
   description:
-    "Browse completed and ongoing construction projects by Ojaskaraa Builders across Bharatpur, Chitwan and Kathmandu, Nepal.",
+    "Completed and ongoing construction projects by Ojaskaraa Builders — houses, commercial buildings and civil engineering work across Bharatpur, Chitwan and Kathmandu, Nepal.",
   alternates: { canonical: "/construction-projects" },
 };
 

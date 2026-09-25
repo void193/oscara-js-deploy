@@ -6,9 +6,9 @@ import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { ServicesFlow } from "@/components/ServicesFlow";
 
 export const metadata: Metadata = {
-  title: "Our Services",
+  title: "Construction & Civil Engineering Services",
   description:
-    "Architecture, engineering, construction and interior design services from Ojaskaraa Builders — end-to-end home building in Bharatpur and Kathmandu, Nepal.",
+    "Civil engineering, architecture, structural design, construction and interior design services from Ojaskaraa Builders — end-to-end home and commercial building in Bharatpur, Chitwan and Kathmandu, Nepal.",
   alternates: { canonical: "/services" },
 };
 

@@ -7,9 +7,9 @@ import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
-  title: "Interior & Exterior Design",
+  title: "Interior & Exterior Design in Nepal",
   description:
-    "Residential and commercial interior and exterior design work by Ojaskaraa Builders in Bharatpur and Kathmandu, Nepal.",
+    "Residential and commercial interior and exterior design work by Ojaskaraa Builders — architecture and design services in Bharatpur, Chitwan and Kathmandu, Nepal.",
   alternates: { canonical: "/design" },
 };
 

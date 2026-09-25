@@ -22,38 +22,48 @@ const brand = Poppins({
 
 const SITE_URL = "https://www.ojaskaraabuilders.com";
 const SITE_NAME = "Ojaskaraa Builders";
+const SITE_TITLE = `${SITE_NAME} | Best Construction Company & Civil Engineers in Chitwan & Kathmandu, Nepal`;
 const SITE_DESCRIPTION =
-  "Ojaskaraa Builders is a construction, architecture and interior design company serving Bharatpur, Chitwan and Kathmandu, Nepal — bringing home design, engineering, construction and interiors together under one roof.";
+  "Ojaskaraa Builders is a leading construction company and civil engineering firm serving Bharatpur, Chitwan and Kathmandu, Nepal — house construction, structural engineering, architecture and interior design under one roof.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} | Construction & Architecture in Bharatpur & Kathmandu, Nepal`,
+    default: SITE_TITLE,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   keywords: [
     "Ojaskaraa Builders",
-    "construction company Nepal",
-    "house construction Bharatpur",
-    "house construction Kathmandu",
+    "best construction company in Chitwan",
+    "best construction company in Kathmandu",
+    "civil engineer Bharatpur",
+    "civil engineer Kathmandu",
+    "civil engineering services Nepal",
+    "house construction company Bharatpur",
+    "house construction company Kathmandu",
     "building contractor Chitwan",
-    "architecture Nepal",
-    "interior design Nepal",
+    "building contractor Kathmandu",
+    "structural engineer Nepal",
+    "architecture firm Nepal",
+    "interior design company Nepal",
     "home builders Nepal",
+    "residential construction Nepal",
+    "commercial construction Nepal",
+    "construction company near me Nepal",
   ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} | Construction & Architecture in Bharatpur & Kathmandu, Nepal`,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} | Construction & Architecture in Bharatpur & Kathmandu, Nepal`,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
   // Favicon/apple-touch-icon come from app/icon.png + app/apple-icon.png
@@ -87,48 +97,79 @@ function buildLocalBusinessJsonLd(settings: {
   const sameAs = [settings.instagramUrl, settings.facebookUrl, settings.tiktokUrl].filter(Boolean) as string[];
   const logo = `${SITE_URL}/icon.png`;
 
+  // The services actually offered (matches /services content) — helps
+  // search engines match this business to "civil engineer"/"contractor"
+  // style queries, not just "Ojaskaraa Builders" by name.
+  const knowsAbout = [
+    "Civil Engineering",
+    "House Construction",
+    "Building Construction",
+    "Structural Engineering",
+    "Architecture",
+    "Interior Design",
+    "Construction Cost Estimation",
+  ];
+
+  // Broader coverage than just the two office towns — every place a local
+  // search for "civil engineer"/"builders" in this general area should
+  // plausibly surface the business for.
+  const broadAreaServed = [
+    { "@type": "City", name: "Bharatpur" },
+    { "@type": "AdministrativeArea", name: "Chitwan District" },
+    { "@type": "City", name: "Kathmandu" },
+    { "@type": "AdministrativeArea", name: "Kathmandu District" },
+    { "@type": "AdministrativeArea", name: "Bagmati Province" },
+    { "@type": "Country", name: "Nepal" },
+  ];
+
   const offices = [
     { name: settings.locationPrimaryLabel, locality: settings.locationPrimaryName },
     { name: settings.locationSecondaryLabel, locality: settings.locationSecondaryName },
   ].filter((o): o is { name: string; locality: string } => Boolean(o.name && o.locality));
 
-  const graph = offices.map((office) => ({
-    "@type": "GeneralContractor",
-    "@id": `${SITE_URL}/#${office.name.toLowerCase().replace(/\s+/g, "-")}`,
-    name: `${SITE_NAME} — ${office.name}`,
+  const businessCommon = {
     image: logo,
     logo,
     url: SITE_URL,
     telephone,
     email: settings.email ?? undefined,
+    knowsAbout,
+    areaServed: broadAreaServed,
+    sameAs: sameAs.length ? sameAs : undefined,
+  };
+
+  const graph: Record<string, unknown>[] = offices.map((office) => ({
+    "@type": "GeneralContractor",
+    "@id": `${SITE_URL}/#${office.name.toLowerCase().replace(/\s+/g, "-")}`,
+    name: `${SITE_NAME} — ${office.name}`,
+    ...businessCommon,
     address: {
       "@type": "PostalAddress",
       addressLocality: office.locality,
       addressCountry: "NP",
     },
-    areaServed: office.locality,
-    sameAs: sameAs.length ? sameAs : undefined,
   }));
 
-  return {
-    "@context": "https://schema.org",
-    "@graph":
-      graph.length > 0
-        ? graph
-        : [
-            {
-              "@type": "GeneralContractor",
-              "@id": `${SITE_URL}/#business`,
-              name: SITE_NAME,
-              image: logo,
-              logo,
-              url: SITE_URL,
-              telephone,
-              email: settings.email ?? undefined,
-              sameAs: sameAs.length ? sameAs : undefined,
-            },
-          ],
-  };
+  if (graph.length === 0) {
+    graph.push({
+      "@type": "GeneralContractor",
+      "@id": `${SITE_URL}/#business`,
+      name: SITE_NAME,
+      ...businessCommon,
+    });
+  }
+
+  // A WebSite entity, separate from the business listing(s) — establishes
+  // the site itself as a distinct indexable entity tied to the same name.
+  graph.push({
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: "en",
+  });
+
+  return { "@context": "https://schema.org", "@graph": graph };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

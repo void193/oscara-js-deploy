@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { slugify } from "@/lib/slugify";
 import { uploadBuffer } from "@/lib/cloudinary";
 
 const ALLOWED_SECTIONS = [
@@ -16,6 +15,26 @@ const ALLOWED_SECTIONS = [
   "testimonials",
   "social",
 ] as const;
+
+// What each upload's filename is named after, instead of the source file's
+// own name (a phone screenshot/camera filename like "IMG_1234" or
+// "screenshot-2026-...", which carries no SEO value) — keyword-relevant to
+// what's actually in the image/video, for image-search SEO. The record's
+// own title/location isn't known yet at upload time (the form gets filled
+// in after), so this is the most descriptive name available at this point.
+const SECTION_KEYWORDS: Record<(typeof ALLOWED_SECTIONS)[number], string> = {
+  hero: "ojaskaraa-builders-hero-construction-company-nepal",
+  categories: "ojaskaraa-builders-category-nepal",
+  designs: "ojaskaraa-builders-design-nepal",
+  "design-portfolio": "ojaskaraa-builders-interior-exterior-design-nepal",
+  "construction-projects": "ojaskaraa-builders-construction-project-chitwan-kathmandu",
+  projects: "ojaskaraa-builders-house-construction-project-nepal",
+  "media-coverage": "ojaskaraa-builders-media-feature",
+  services: "ojaskaraa-builders-civil-engineering-construction-service-nepal",
+  team: "ojaskaraa-builders-team-civil-engineer",
+  testimonials: "ojaskaraa-builders-client-testimonial-nepal",
+  social: "ojaskaraa-builders-social-post",
+};
 
 const MAX_SIZE_BYTES = 200 * 1024 * 1024; // 200MB
 
@@ -64,11 +83,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: `Unsupported file type: ${file.type}` }, { status: 400 });
   }
 
-  const baseName = slugify(file.name.replace(/\.[^.]+$/, "")) || "file";
   const buffer: Buffer = Buffer.from(await file.arrayBuffer());
 
-  const uuid = crypto.randomUUID();
-  const publicId = `${baseName}-${uuid}`;
+  const uuid = crypto.randomUUID().slice(0, 8);
+  const publicId = `${SECTION_KEYWORDS[section as (typeof ALLOWED_SECTIONS)[number]]}-${uuid}`;
 
   // Video/image optimization (resolution/bitrate/format) happens on
   // Cloudinary's infrastructure via the q_auto,f_auto transformation baked

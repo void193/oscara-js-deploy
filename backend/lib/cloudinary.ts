@@ -9,6 +9,20 @@ cloudinary.config({
 
 export { cloudinary };
 
+// Two things applied to every stored URL:
+// 1. Drop the version segment (/v169.../) — it's only a cache-busting
+//    hint; a stable URL without it still always resolves to the current
+//    asset, and keeps URLs predictable for Hero.tsx's mobile-variant
+//    derivation.
+// 2. Insert Cloudinary's q_auto,f_auto transformation right after
+//    /upload/ — this asks Cloudinary's own infrastructure to
+//    compress/reformat the asset for delivery instead of doing that
+//    locally (Render's free-tier CPU is far too throttled for that).
+function toStableUrl(secureUrl: string): string {
+  const versionless = secureUrl.replace(/\/v\d+\//, "/");
+  return versionless.replace("/upload/", "/upload/q_auto,f_auto/");
+}
+
 function uploadOnce(
   buffer: Buffer,
   options: { folder: string; publicId: string; resourceType: "image" | "video" }
@@ -23,21 +37,7 @@ function uploadOnce(
     };
     const callback: import("cloudinary").UploadResponseCallback = (error, result) => {
       if (error || !result) return reject(error ?? new Error("Cloudinary upload failed"));
-      // Two things baked into the stored URL:
-      // 1. Drop the version segment (/v169.../) — it's only a cache-busting
-      //    hint; a stable URL without it still always resolves to the
-      //    current asset, and keeps URLs predictable for step 2 and for
-      //    Hero.tsx's mobile-variant derivation.
-      // 2. Insert Cloudinary's q_auto,f_auto transformation right after
-      //    /upload/ — this asks Cloudinary's own infrastructure to
-      //    compress/reformat the asset for delivery (e.g. serve video as a
-      //    smaller-bitrate format, images as WebP/AVIF when supported)
-      //    instead of doing that with local ffmpeg. Render's free-tier CPU
-      //    is far too throttled for that (a 2MB clip took 58s to transcode
-      //    locally, timing out the admin panel on anything bigger) — this
-      //    moves the work off our server entirely.
-      const versionless = result.secure_url.replace(/\/v\d+\//, "/");
-      resolve(versionless.replace("/upload/", "/upload/q_auto,f_auto/"));
+      resolve(toStableUrl(result.secure_url));
     };
 
     // Chunked upload has real per-request overhead (session init, one
@@ -70,4 +70,31 @@ export async function uploadBuffer(
     }
   }
   throw lastError;
+}
+
+// Renames an existing asset in place (no re-upload, no content change) —
+// used to give already-uploaded files descriptive, keyword-relevant names
+// for image-search SEO instead of their original screenshot/camera
+// filenames. overwrite:false means this throws instead of silently
+// clobbering a different asset if the target name is somehow already taken.
+export async function renameAsset(
+  fromPublicId: string,
+  toPublicId: string,
+  resourceType: "image" | "video"
+): Promise<string> {
+  const result = await cloudinary.uploader.rename(fromPublicId, toPublicId, {
+    resource_type: resourceType,
+    overwrite: false,
+  });
+  return toStableUrl(result.secure_url);
+}
+
+// Extracts a Cloudinary public_id (folder + filename, no extension, no
+// transformation/version segments) from one of our stored URLs. Relies on
+// every asset living under the "oscara/" folder — that's the one constant
+// across both the q_auto,f_auto-prefixed URLs (current) and the older
+// un-prefixed ones (uploaded before that transformation was added).
+export function extractPublicId(url: string): string | null {
+  const match = url.match(/\/upload\/(?:[a-z_,\d]+\/)?(oscara\/[^?]+)\.\w+(?:$|\?)/);
+  return match ? match[1] : null;
 }
